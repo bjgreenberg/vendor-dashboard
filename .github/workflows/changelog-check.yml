@@ -1,0 +1,44 @@
+# Changelog check: runs the pinned parser, scripts/changelog.py, on each pull request.
+#
+# The parser is an exact copy from its private home repo, at commit 0ea798ed840e.
+# A public repo can't call that repo's reusable workflow. To update the copy,
+# change the file, this commit and CHANGELOG_PY_SHA256 in one pull request
+# (`shasum -a 256 scripts/changelog.py`).
+#
+# The job checks the checksum first, so an edited copy fails. With MODE: report,
+# a changelog finding is a warning and doesn't fail the run.
+
+name: changelog-check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    name: Changelog check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check the change against the changelog standard
+        shell: bash
+        env:
+          CHANGELOG_PY_SHA256: 97c61361a078c074993c4da0b149169c596fead4d937067f912d21d101be8fb4
+          MODE: report
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          echo "${CHANGELOG_PY_SHA256}  scripts/changelog.py" | sha256sum -c -
+          report=()
+          [[ "$MODE" == "report" ]] && report=(--report)
+          python3 scripts/changelog.py --check "$PR_BASE_SHA" "$PR_HEAD_SHA" \
+            --author "$PR_AUTHOR" --branch "$PR_BRANCH" "${report[@]+"${report[@]}"}"

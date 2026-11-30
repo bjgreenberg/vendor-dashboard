@@ -12,7 +12,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13942/badge)](https://www.bestpractices.dev/projects/13942)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org/en/v1.0.0/)
 
-Last updated: 2026-10-30 09:15 PM CDT
+Last updated: 2026-11-30 12:12 PM CST
 
 Monitors the live operational status of a configurable set of SaaS and cloud
 services by polling each vendor's own public status endpoint, and serves a
@@ -573,6 +573,7 @@ emits a warning rather than silently ignoring it.
 | `scripts/make-favicon.py` | Draws the page's tab icon (`public/service-status/favicon.svg`, `favicon-48.png`, `apple-touch-icon.png`) with Pillow: a status list with three fixed lights that never reflect the board's state; run by hand. It refuses to write over existing files: static files are cached for 7 days, so a redrawn icon gets new file names |
 | `scripts/make-share-card.py` | Draws the page's share card (`public/service-status/card-is-it-down.jpg`): the site card tool's text panel with the page's mark in place of the portrait; run by hand on macOS. Its first step needs the site's own repository, which is private, so the committed card is the artifact. The script refuses to write over an existing card: a redrawn card gets a new file name, and the old file stays |
 | `scripts/typecheck.sh` | Type-check gate: `mypy --strict` over every `.py` file (`files = .` in `setup.cfg`); pins mypy and Pillow; CI's `test` job runs the same script |
+| `scripts/changelog.py` | Pinned copy of the shared changelog parser. The `changelog-check` workflow checks its SHA-256, then runs it; never edit it here |
 | `public/_headers` | Headers for the static assets (icons, share cards), which are served before the Worker runs: cache, HSTS, nosniff and a locked-down CSP of their own |
 | `docs/audit/` | The extraction audit driving this rewrite |
 
@@ -842,6 +843,10 @@ All must pass before merge:
 | `secret-scan` | gitleaks over full history **and** working tree |
 | `cff-validate` | `CITATION.cff` against the CFF schema |
 | `docs-render` | every Mermaid block renders (a broken diagram is a broken deliverable) |
+
+`changelog-check` also runs on every pull request, but it isn't a merge gate. It
+checks the parser's checksum (a mismatch fails the run), then reports any
+changelog problem as a warning.
 
 One workflow per gate (mirroring the skill repo), so each carries its own live badge. All third-party Actions are SHA-pinned; container tools are digest-pinned.
 
