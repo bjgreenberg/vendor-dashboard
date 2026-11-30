@@ -12,7 +12,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13942/badge)](https://www.bestpractices.dev/projects/13942)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org/en/v1.0.0/)
 
-Last updated: 2026-10-30 09:15 PM CDT
+Last updated: 2026-11-30 02:31 PM CST
 
 Monitors the live operational status of a configurable set of SaaS and cloud
 services by polling each vendor's own public status endpoint, and serves a
@@ -432,7 +432,10 @@ planned maintenance is a *known* benign state.
   group mode: a vendor can hang a page-wide maintenance on an ungrouped
   third-party leaf while every product group stays operational, which is how
   QuantumWorkplace rendered Operational beside "Service Under Maintenance"
-  until the truth check caught it (2026-09-21).
+  until the truth check caught it (2026-09-21). When the row isn't green, the
+  card also lists and names any problem component outside every group, so the
+  badge's cause isn't hidden (2026-11-30). Those components never vote, and
+  healthy ones stay off the card.
 - **Incidents never contribute to severity**, only to context. Deriving status
   from incidents alone caused errors in both directions in the predecessor.
   Two bespoke adapters are the deliberate exceptions, each because the vendor

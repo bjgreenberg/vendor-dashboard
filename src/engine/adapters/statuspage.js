@@ -136,7 +136,8 @@ function indicatorSeverity(payload) {
  * - **No scope configured** -> severity is the worst of the page indicator and
  *   all components (in group mode: the groups). Without a declared scope, use
  *   every signal available — a group roll-up can miss an ungrouped leaf the
- *   indicator carries (QuantumWorkplace, 2026-09-21).
+ *   indicator carries (QuantumWorkplace, 2026-09-21). When that turns the row
+ *   non-green, the card names the leaf, which itself never votes (2026-11-30).
  * - **Incidents never contribute to severity**, only to context. The
  *   predecessor derived status *solely* from incidents, which produced errors
  *   in both directions: it missed component-only outages (finding M2) and it
@@ -334,14 +335,37 @@ export function parseStatuspage(payload, options) {
   const primary = openIncidents[0];
   const incidentName = typeof primary?.name === 'string' ? primary.name : '';
 
-  const unhealthy = selected.filter((c) => normalizeSeverity(c.status) !== SEVERITY.OPERATIONAL);
+  // THE CAUSE OUTSIDE THE GROUPS (2026-11-30, worklist #398). In unscoped group
+  // mode the page indicator votes, but the card lists only the groups. So
+  // QuantumWorkplace read Degraded over "none listed as affected", because the
+  // degraded Twilio leaf sits outside all five groups. On a non-green row, list
+  // such problem leaves. Display only: severity is already decided above, so
+  // they never vote. Healthy ones stay hidden to keep the card to products, and
+  // a green row has nothing to explain.
+  const groupIds = new Set(groups.map((g) => g.id));
+  const outside =
+    useGroups && !scoped && severity !== SEVERITY.OPERATIONAL
+      ? payload.components.filter(
+          (c) =>
+            !c.group &&
+            !groupIds.has(c.group_id) &&
+            normalizeSeverity(c.status) !== SEVERITY.OPERATIONAL,
+        )
+      : [];
+
+  const unhealthy = [
+    ...selected
+      .filter((c) => normalizeSeverity(c.status) !== SEVERITY.OPERATIONAL)
+      .map((c) => c.name),
+    ...outside.map((c) => `${c.name} (listed outside the vendor's service groups)`),
+  ];
 
   let description;
   if (primary) {
     const latestBody = primary?.incident_updates?.[0]?.body;
     description = toPlainText(latestBody) || incidentName || 'Active incident reported by vendor.';
   } else if (unhealthy.length > 0) {
-    const names = unhealthy.slice(0, 3).map((c) => c.name).join(', ');
+    const names = unhealthy.slice(0, 3).join(', ');
     const more = unhealthy.length > 3 ? ` (+${unhealthy.length - 3} more)` : '';
     description = `Affected: ${names}${more}.`;
   } else if (scoped) {
@@ -397,13 +421,24 @@ export function parseStatuspage(payload, options) {
   const components =
     componentLevel === 'none'
       ? []
-      : dedupeByName(
-          selected.map((c) => ({
-            name: displayName(c),
-            severity: normalizeSeverity(c.status),
-            ...(useGroups ? { description: regionDetail(c) } : {}),
-          })),
-        );
+      : [
+          ...dedupeByName(
+            selected.map((c) => ({
+              name: displayName(c),
+              severity: normalizeSeverity(c.status),
+              ...(useGroups ? { description: regionDetail(c) } : {}),
+            })),
+          ),
+          // Deduplicated on their own: merged with the groups, a problem leaf
+          // would replace a healthy group that has the same name.
+          ...dedupeByName(
+            outside.map((c) => ({
+              name: displayName(c),
+              severity: normalizeSeverity(c.status),
+              description: "Listed outside the vendor's service groups.",
+            })),
+          ),
+        ];
 
   return { ...base, severity, incidentName, description, components, warnings };
 }
