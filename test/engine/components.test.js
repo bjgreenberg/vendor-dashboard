@@ -59,10 +59,106 @@ describe('componentLevel: group — when the vendor puts products at group level
     const qw = fixture('QuantumWorkplace-summary-2026-09-21-maintenance');
     const r = parseStatuspage(qw, { vendor: 'QuantumWorkplace', componentLevel: 'group', now });
     expect(r.severity).toBe(SEVERITY.MAINTENANCE);
-    expect(r.description).toBe('Service Under Maintenance');
-    // the display is unchanged: products, not the Twilio leaf
-    expect(r.components.map((c) => c.name)).toEqual(['Employee Engagement', 'Performance Management', 'Analytics', 'Integrations']);
-    expect(r.components.every((c) => c.severity === SEVERITY.OPERATIONAL)).toBe(true);
+    // The card names the leaf behind the badge (worklist #398, 2026-11-30). Until
+    // then it showed only the four healthy products and hid the cause.
+    expect(r.description).toBe(
+      "Affected: Twilio SMS Long Code, North America (listed outside the vendor's service groups).",
+    );
+    expect(r.components.map((c) => [c.name, c.severity])).toEqual([
+      ['Employee Engagement', SEVERITY.OPERATIONAL],
+      ['Performance Management', SEVERITY.OPERATIONAL],
+      ['Analytics', SEVERITY.OPERATIONAL],
+      ['Integrations', SEVERITY.OPERATIONAL],
+      ['Twilio SMS Long Code, North America', SEVERITY.MAINTENANCE],
+    ]);
+  });
+
+  // Brian, 2026-11-30 (#398): "keep Degraded and show the cause". The card read
+  // Degraded over "5 components, none listed as affected", while the vendor's
+  // own page listed a degraded Twilio leaf outside all five groups.
+  describe('a problem leaf outside every group', () => {
+    const OUTSIDE = "Listed outside the vendor's service groups.";
+    const live = () => structuredClone(fixture('QuantumWorkplace-summary-2026-11-30-ungrouped-degraded'));
+    const parseQw = (payload, extra = {}) =>
+      parseStatuspage(payload, { vendor: 'QuantumWorkplace', componentLevel: 'group', now, ...extra });
+    const grouped = (components, indicator = 'minor') => ({
+      page: { url: 'https://v' },
+      status: { indicator, description: 'Partially Degraded Service' },
+      incidents: [],
+      components: [{ id: 'g1', name: 'API', status: 'operational', group: true }, ...components],
+    });
+
+    it('is listed and named as the cause, and the badge stays Degraded', () => {
+      const r = parseQw(live());
+      expect(r.severity).toBe(SEVERITY.DEGRADED);
+      expect(r.description).toBe(
+        "Affected: Twilio SMS Long Code, North America (listed outside the vendor's service groups).",
+      );
+      expect(r.components).toHaveLength(6); // 5 groups and the one problem leaf
+      expect(r.components.filter((c) => c.severity !== SEVERITY.OPERATIONAL)).toEqual([
+        { name: 'Twilio SMS Long Code, North America', severity: SEVERITY.DEGRADED, description: OUTSIDE },
+      ]);
+    });
+
+    it('stays hidden while healthy, like SendGrid on the same feed', () => {
+      expect(parseQw(live()).components.map((c) => c.name)).not.toContain('SendGrid API v3');
+    });
+
+    it('never votes: a green page stays green and lists only the groups', () => {
+      const r = parseQw(grouped([{ id: 'x', name: 'SMS', status: 'major_outage', group_id: null }], 'none'));
+      expect(r.severity).toBe(SEVERITY.OPERATIONAL);
+      expect(r.components.map((c) => c.name)).toEqual(['API']);
+    });
+
+    it('never raises the badge above the page indicator and the groups', () => {
+      const r = parseQw(grouped([{ id: 'x', name: 'SMS', status: 'major_outage', group_id: null }]));
+      expect(r.severity).toBe(SEVERITY.DEGRADED);
+    });
+
+    it('never takes over a healthy group with the same name', () => {
+      const r = parseQw(grouped([{ id: 'x', name: 'API', status: 'degraded_performance', group_id: null }]));
+      expect(r.components.map((c) => [c.name, c.severity])).toEqual([
+        ['API', SEVERITY.OPERATIONAL],
+        ['API', SEVERITY.DEGRADED],
+      ]);
+    });
+
+    it('includes a leaf whose group is missing from the feed, but not one inside a listed group', () => {
+      const r = parseQw(grouped([
+        { id: 'x', name: 'Orphan', status: 'degraded_performance', group_id: 'gone' },
+        { id: 'y', name: 'Inside', status: 'degraded_performance', group_id: 'g1' },
+      ]));
+      expect(r.components.map((c) => c.name)).toEqual(['API', 'Orphan']);
+    });
+
+    it('is named after an unhealthy group, and only the leaf is marked as outside', () => {
+      const payload = grouped([{ id: 'x', name: 'SMS', status: 'degraded_performance', group_id: null }]);
+      payload.components[0].status = 'degraded_performance';
+      expect(parseQw(payload).description).toBe(
+        "Affected: API, SMS (listed outside the vendor's service groups).",
+      );
+    });
+
+    it("leaves the vendor's own incident text in charge, but still lists the leaf", () => {
+      const payload = live();
+      payload.incidents = [{ name: 'SMS delays', status: 'investigating', incident_updates: [{ body: 'We are looking into it.' }] }];
+      const r = parseQw(payload);
+      expect(r.description).toBe('We are looking into it.');
+      expect(r.components.map((c) => c.name)).toContain('Twilio SMS Long Code, North America');
+    });
+
+    it('changes nothing for a scoped vendor', () => {
+      const r = parseQw(
+        grouped([
+          { id: 'in', name: 'Inside', status: 'degraded_performance', group_id: 'g1' },
+          { id: 'x', name: 'SMS', status: 'major_outage', group_id: null },
+        ]),
+        { scope: { components: ['Inside'] } },
+      );
+      expect(r.severity).toBe(SEVERITY.DEGRADED);
+      expect(r.components.map((c) => c.name)).toEqual(['API']);
+      expect(r.description).not.toContain('SMS');
+    });
   });
 
   it('a page indicator of none adds nothing — healthy groups still read operational', () => {
