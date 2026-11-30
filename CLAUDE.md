@@ -351,6 +351,10 @@ One workflow file per gate under `.github/workflows/` (each with its own live ba
   read ~3–4x hotter than Apple-silicon local runs; the envelope accounts for
   that.
 
+Not a gate: `changelog-check` (pull requests only) checks the SHA-256 of
+`scripts/changelog.py`, a pinned copy that is never edited here, then runs it in
+report mode. A changed copy fails the run; a changelog problem is only a warning.
+
 Run `npm test` locally before pushing. Every adapter is pinned against a
 recorded payload in `test/fixtures/` — that is the gate that would have caught
 H1, H6 and H7 before they shipped. Human-facing contribution rules live in
