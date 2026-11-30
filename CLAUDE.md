@@ -55,7 +55,11 @@ a future non-Cloudflare deployment possible.
   carried a page-wide `maintenance` on an ungrouped third-party leaf while all
   four product groups read operational, and the board showed Operational next
   to "Service Under Maintenance" (truth-check issue #143, 2026-09-21). Group
-  mode decides the DISPLAY; it never silences the indicator.
+  mode decides the DISPLAY; it never silences the indicator. On a non-green
+  row, the card also lists and names any problem leaf outside every group (the
+  Twilio leaf again, worklist #398, 2026-11-30). Until then it read Degraded
+  over "none listed as affected". Those leaves never vote; healthy ones stay
+  hidden, and scoped vendors are unchanged.
 - **A configured scope overrides the vendor's page indicator.** The operator has
   declared what matters. This is what lets Cloudflare read operational while 26
   edge PoPs re-route.
