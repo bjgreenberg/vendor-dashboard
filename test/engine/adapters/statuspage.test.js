@@ -217,8 +217,9 @@ describe('parseStatuspage — shared status page (SendGrid on Twilio)', () => {
     expect(names).toContain('EMAIL ACTIVITY US');
     expect(names).not.toContain('Mailsend: Comms API'); // child of TWILIO EMAIL (Twilio's own email product)
     expect(names).not.toContain('Sender ID US East'); // Twilio messaging
-    // A bare " US" suffix is NOT a SendGrid marker: other products that joined
-    // the page on 2026-12-01 use it too. The scope lists exact names.
+    // A bare " US" suffix is NOT a SendGrid marker: other entries that joined
+    // the page on 2026-12-01, never part of the SendGrid scope, use it too.
+    // The scope lists exact names.
     expect(names).not.toContain('PUBLIC API US');
     expect(names).not.toContain('WEB INTERFACE US');
     expect(names).not.toContain('DATA INGESTION (TRACKING) API US');
@@ -248,6 +249,19 @@ describe('parseStatuspage — shared status page (SendGrid on Twilio)', () => {
     const r = parseStatuspage(twilio, sgOpts());
     expect(r.incidentName).toBe('');
     expect(r.description).not.toMatch(/Yemen|Philippines|Vodafone/);
+  });
+
+  it('an incident naming a scoped SendGrid component surfaces on the card', () => {
+    // The other half of the filter: Twilio's incidents stay out (above), and a
+    // SendGrid one must come through. The capture holds no SendGrid incident,
+    // so its SECOND incident is re-pointed at "API US": a filter that drops
+    // everything shows none, and one that drops nothing shows the first.
+    const t = structuredClone(twilio);
+    const apiUs = t.components.find((c) => c.name === 'API US');
+    t.incidents[1].components = [{ id: apiUs.id, name: apiUs.name }];
+    const r = parseStatuspage(t, sgOpts());
+    expect(r.incidentName).toBe(t.incidents[1].name);
+    expect(r.incidentName).not.toBe('');
   });
 
   it('an incident naming NO components is kept — context informs, it never votes', () => {
