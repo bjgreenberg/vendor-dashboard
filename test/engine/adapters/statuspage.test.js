@@ -136,18 +136,27 @@ describe('parseStatuspage — record shape', () => {
 // SHARED STATUS PAGES (2026-08-12). SendGrid decommissioned
 // status.sendgrid.com — the stale CNAME serves a *.statuspage.io certificate
 // and the Statuspage origin 302s to statuspage.io — and its status now lives
-// as a slice of Twilio's 191-component page. Scope is what carves the slice
-// out; these tests pin the three properties that make a shared page honest:
-// the scope sees SendGrid trouble, Twilio trouble cannot leak in, and
-// page-wide incident context is filtered to the scoped components.
+// as a slice of Twilio's page. RENAMED 2026-12-01 (watchdog issue #217):
+// Twilio dropped the SendGrid branding and split every email surface into
+// US/EU pairs — "SendGrid Mail Sending" became "MAIL SENDING US" and
+// "MAIL SENDING EU", "SendGrid API" became "API US" and "API EU" — so the old
+// scope matched nothing live and the row failed closed to unknown, as
+// designed. The scope now carves out the US slice only (US-vantage decision
+// 2026-08-03). These tests pin the properties that make a shared page honest:
+// the scope sees SendGrid trouble, Twilio trouble cannot leak in, EU-only
+// trouble never votes, and page-wide incident context is filtered to the
+// scoped components.
 describe('parseStatuspage — shared status page (SendGrid on Twilio)', () => {
   const entry = vendorsConfig.vendors.find((v) => v.name === 'SendGrid');
-  const twilio = fixture('Twilio-sendgrid');
+  const twilio = fixture('Twilio-sendgrid-20261201');
   // entry?.scope, not entry.scope: if the SendGrid entry is ever renamed or
   // removed, the suite must fail on the assertions below, not on a TypeError
   // while building options (Copilot review, PR #84).
   const sgOpts = () =>
     opts({ vendor: 'SendGrid', scope: entry?.scope, service: 'SendGrid' });
+
+  const groupId = (payload, name) =>
+    payload.components.find((c) => c.group && c.name === name)?.id;
 
   it('config points SendGrid at Twilio\'s page — status.sendgrid.com is decommissioned', () => {
     expect(entry, 'SendGrid entry missing from config/vendors.json').toBeDefined();
@@ -155,42 +164,90 @@ describe('parseStatuspage — shared status page (SendGrid on Twilio)', () => {
     expect(entry.scope, 'a shared page without a scope would report Twilio, not SendGrid').toBeTruthy();
   });
 
-  it('the configured scope matches the recorded payload exactly — zero drift warnings', () => {
+  it('the configured scope matches the renamed payload exactly — zero drift warnings', () => {
     const r = parseStatuspage(twilio, sgOpts());
     expect(r.warnings).toEqual([]);
     expect(r.severity).not.toBe(SEVERITY.UNKNOWN);
   });
 
-  it('detects SendGrid trouble through the scope on the 191-component shared page', () => {
-    // Live capture: "SendGrid API" was degraded_performance when recorded.
+  it('Twilio-only trouble and the minor page indicator do not leak into the SendGrid row', () => {
+    // Live capture 2026-12-01: three open Twilio incidents (SMS Yemen, Voice
+    // Philippines, Voice Egypt) hold the page indicator at "minor" while every
+    // SendGrid slice is operational. The row must be green, and the description
+    // must speak for the scope, not repeat the whole page's summary.
+    expect(twilio.status.indicator).toBe('minor');
     const r = parseStatuspage(twilio, sgOpts());
-    expect(r.severity).toBe(SEVERITY.DEGRADED);
+    expect(r.severity).toBe(SEVERITY.OPERATIONAL);
+    expect(r.description).toBe('All 13 monitored components operational.');
   });
 
-  it('Twilio-only trouble and the page indicator do not leak into the SendGrid row', () => {
-    // Variant fixture: SendGrid healthy; Twilio's SMS/MMS/Voice degradations
-    // and the page-wide "minor" indicator are untouched. The row must be green.
-    const healthy = fixture('Twilio-sendgrid-healthy');
-    expect(healthy.status.indicator).toBe('minor');
-    const r = parseStatuspage(healthy, sgOpts());
+  it('detects SendGrid trouble through the scope on the 248-component shared page', () => {
+    const t = structuredClone(twilio);
+    const mailUs = groupId(t, 'MAIL SENDING US');
+    const smtp = t.components.find((c) => c.name === 'SMTP' && c.group_id === mailUs);
+    smtp.status = 'degraded_performance';
+    const r = parseStatuspage(t, sgOpts());
+    expect(r.severity).toBe(SEVERITY.DEGRADED);
+    expect(r.description).toBe('Affected: SMTP.');
+  });
+
+  it('US vantage: EU-only trouble never votes (decision 2026-08-03)', () => {
+    // Break the entire EU slice — the MAIL SENDING EU group's children and
+    // every ungrouped "… EU" SendGrid leaf. The row judges from the US slice
+    // and must stay green.
+    const t = structuredClone(twilio);
+    const mailEu = groupId(t, 'MAIL SENDING EU');
+    const webhooksEu = groupId(t, 'WEBHOOKS EU');
+    for (const c of t.components) {
+      if (c.group) continue;
+      if (c.group_id === mailEu || c.group_id === webhooksEu || / EU$/.test(c.name)) {
+        c.status = 'major_outage';
+      }
+    }
+    const r = parseStatuspage(t, sgOpts());
     expect(r.severity).toBe(SEVERITY.OPERATIONAL);
   });
 
-  it('scope selects the SendGrid group children and none of Twilio\'s', () => {
+  it('scope selects the renamed SendGrid slices and none of Twilio\'s products', () => {
     const r = parseStatuspage(twilio, sgOpts());
     const names = r.components.map((c) => c.name);
-    expect(names).toContain('SMTP'); // child of the "SendGrid Mail Sending" group
-    expect(names).toContain('SendGrid API');
-    expect(names).not.toContain('Mailsend: Comms API'); // child of TWILIO EMAIL
+    expect(names).toContain('SMTP'); // child of the "MAIL SENDING US" group
+    expect(names).toContain('Event Webhooks'); // child of the "WEBHOOKS US" group
+    expect(names).toContain('API US');
+    expect(names).toContain('EMAIL ACTIVITY US');
+    expect(names).not.toContain('Mailsend: Comms API'); // child of TWILIO EMAIL (Twilio's own email product)
+    expect(names).not.toContain('Sender ID US East'); // Twilio messaging
+    // A bare " US" suffix is NOT a SendGrid marker: other products that joined
+    // the page on 2026-12-01 use it too. The scope lists exact names.
+    expect(names).not.toContain('PUBLIC API US');
+    expect(names).not.toContain('WEB INTERFACE US');
+    expect(names).not.toContain('DATA INGESTION (TRACKING) API US');
+  });
+
+  it('the renamed scope is the same ten Statuspage components as before the rename, by id', () => {
+    // Names changed; component ids did not. This is the evidence that the new
+    // scope carves out what the old one did, and nothing else.
+    const before = fixture('Twilio-sendgrid');
+    const oldNames = [
+      'SendGrid Mail Sending', 'SendGrid Webhooks',
+      'SendGrid API', 'SendGrid Marketing Campaigns', 'SendGrid Legacy Marketing Campaigns',
+      'SendGrid Website', 'SendGrid Statistics', 'SendGrid Email Activity',
+      'SendGrid Partners', 'SendGrid Billing',
+    ];
+    const newNames = [...(entry?.scope?.groups ?? []), ...(entry?.scope?.components ?? [])];
+    const ids = (payload, wanted) =>
+      payload.components.filter((c) => wanted.includes(c.name)).map((c) => c.id).sort();
+    expect(newNames).toHaveLength(10);
+    expect(ids(before, oldNames)).toHaveLength(10);
+    expect(ids(twilio, newNames)).toEqual(ids(before, oldNames));
   });
 
   it('page-wide incident context is filtered to the scoped components', () => {
-    // The capture holds two open incidents: an SMS-to-Pakistan one naming
-    // "SMS, APAC" and an IP-retrieval one naming "SendGrid API". Only the
-    // SendGrid one may surface on the SendGrid card.
+    // All three open incidents in the capture name Twilio components only
+    // (SMS and Voice regions); none may surface on the SendGrid card.
     const r = parseStatuspage(twilio, sgOpts());
-    expect(r.incidentName).toBe('IP Retrieval Failing for EU Regional Customers');
-    expect(r.description).not.toMatch(/Zong Pakistan/);
+    expect(r.incidentName).toBe('');
+    expect(r.description).not.toMatch(/Yemen|Philippines|Vodafone/);
   });
 
   it('an incident naming NO components is kept — context informs, it never votes', () => {
@@ -198,12 +255,34 @@ describe('parseStatuspage — shared status page (SendGrid on Twilio)', () => {
     for (const i of anonymous.incidents) i.components = [];
     const r = parseStatuspage(anonymous, sgOpts());
     // First open incident by page order; unattributable context stays visible.
-    expect(r.incidentName).toBe('SMS Delivery Failures from Twilio to Zong Pakistan');
+    expect(r.incidentName).toBe('SMS Delivery Delays and Failures from Twilio to MTN Yemen');
+    expect(r.severity).toBe(SEVERITY.OPERATIONAL);
   });
 
   it('incident filtering does not apply to unscoped vendors', () => {
     const r = parseStatuspage(twilio, opts({ vendor: 'Twilio' }));
-    expect(r.incidentName).toBe('SMS Delivery Failures from Twilio to Zong Pakistan');
+    expect(r.incidentName).toBe('SMS Delivery Delays and Failures from Twilio to MTN Yemen');
+  });
+
+  // THE RENAME FAILS CLOSED, BOTH WAYS (watchdog #217). A scope whose names no
+  // longer exist must read unknown, never operational — this is exactly what
+  // held the row at unknown for 6+ hours on 2026-12-01 instead of painting a
+  // false green, and what will fire again on the next rename.
+  it('REGRESSION: the pre-rename scope against the renamed page fails closed to unknown', () => {
+    const preRename = {
+      groups: ['SendGrid Mail Sending', 'SendGrid Webhooks'],
+      components: ['SendGrid API', 'SendGrid Email Activity'],
+    };
+    const r = parseStatuspage(twilio, opts({ vendor: 'SendGrid', scope: preRename }));
+    expect(r.severity).toBe(SEVERITY.UNKNOWN);
+    expect(r.warnings.length).toBeGreaterThan(0);
+  });
+
+  it('the current scope against the pre-rename captures also fails closed', () => {
+    for (const name of ['Twilio-sendgrid', 'Twilio-sendgrid-healthy']) {
+      const r = parseStatuspage(fixture(name), sgOpts());
+      expect(r.severity, name).toBe(SEVERITY.UNKNOWN);
+    }
   });
 });
 
@@ -260,9 +339,14 @@ describe('parseStatuspage — scoped description speaks only for the scope', () 
     expect(r.description).toBe('All 2 monitored components operational.');
   });
 
-  it('the live SendGrid config reads tonight-shaped data the same way', () => {
+  it('the live SendGrid config reads the recorded shared page the same way', () => {
+    // The 2026-12-01 capture IS tonight-shaped data: the whole-page summary
+    // reads "Partially Degraded Service" (Twilio SMS/Voice incidents) while
+    // every scoped SendGrid component is operational.
     const sg = vendorsConfig.vendors.find((v) => v.name === 'SendGrid');
-    const r = parseStatuspage(sharedPage(), opts({ vendor: 'SendGrid', scope: sg.scope }));
+    const live = fixture('Twilio-sendgrid-20261201');
+    expect(live.status.description).toBe('Partially Degraded Service');
+    const r = parseStatuspage(live, opts({ vendor: 'SendGrid', scope: sg.scope }));
     expect(r.description).not.toContain('Partially Degraded');
   });
 
