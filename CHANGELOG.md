@@ -19,6 +19,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Changed
+- **Dependabot version updates wait 7 days** (worklist #286, Brian 2026-12-06: "Yes, 7 day floor everywhere"). Every `package-ecosystem` entry in `.github/dependabot.yml` gets `cooldown: default-days: 7`, so a release must be 7 days old before Dependabot proposes it. Security updates are not delayed by this setting: GitHub applies `cooldown` to version updates only.
+
 ### Fixed
 - **Static icons are hardened as documents, not just images.** Vendor marks
   are Workers static assets, served before the Worker runs, so the Worker's
