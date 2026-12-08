@@ -168,7 +168,8 @@ export function regionLensVerdict(body, label, regionGroups) {
  * Docusign: any component not `available`, or any open entry in the incidents
  * feed. An unplanned incident is open until `resolved` (and only if its impact
  * is not `available`). A planned one (`isPlanned`, or type maintenance/release)
- * is open while it runs: anything but completed/canceled, unless it is still
+ * is open while it runs: anything but completed/resolved/canceled (`resolved`
+ * on a planned release since 2026-12-08, #223), unless it is still
  * `scheduled` and the clock is outside its beginsAt..endsAt window. Its impact
  * is the vendor's forecast for the window, so it is not read. An unreadable
  * (or empty, or inverted) window counts as open: the check fails toward a look.
@@ -178,7 +179,7 @@ export function docusignVerdict(components, incidents, label, now = Date.now()) 
   const badComponents = components.components.filter((c) => c && String(c.status ?? '').toLowerCase() !== 'available');
   const list = !failed(incidents) && Array.isArray(incidents.incidents) ? incidents.incidents : null;
   const plannedOpen = (i, status) => {
-    if (status === 'completed' || status === 'canceled' || status === 'cancelled') return false;
+    if (['completed', 'resolved', 'canceled', 'cancelled'].includes(status)) return false;
     if (status !== 'scheduled') return true;
     // Strict ISO with an offset only: Date.parse reads "December 8" as 2001.
     // And a real date: it rolls 2026-02-31 into March, so round-trip the day.

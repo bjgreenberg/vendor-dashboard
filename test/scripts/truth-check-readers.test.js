@@ -147,6 +147,18 @@ describe('Docusign — components and open incidents', () => {
       expect(judge(ds, (i) => (i === 0 ? comps : release({ status })), t('2026-12-08T04:00:00Z')).verdict, status).toBe('fine');
     }
   });
+  // Live 2026-12-08: a finished release reads `resolved` (#223). The adapter and
+  // this check must agree, or the board's Operational row is filed as false green.
+  it('the live capture of 2026-12-08 (a planned release marked resolved): fine', () => {
+    const live = fixture('Docusign-incidents-planned-2026-12-08.json');
+    expect(live.incidents.filter((i) => i.isPlanned && i.status === 'resolved')).toHaveLength(1);
+    expect(judge(ds, (i) => (i === 0 ? comps : live), t('2026-12-08T16:22:49Z')).verdict).toBe('fine');
+  });
+  it('a planned event marked resolved, even inside its window: fine', () => {
+    for (const status of ['resolved', 'Resolved']) {
+      expect(judge(ds, (i) => (i === 0 ? comps : release({ status })), t('2026-12-08T04:00:00Z')).verdict, status).toBe('fine');
+    }
+  });
   it('a planned event in progress, or scheduled and inside its window: trouble', () => {
     expect(judge(ds, (i) => (i === 0 ? comps : release({ status: 'in_progress' })), t('2026-12-08T04:00:00Z')).verdict).toBe('trouble');
     expect(judge(ds, (i) => (i === 0 ? comps : release({})), t('2026-12-08T04:00:00Z')).verdict).toBe('trouble');
