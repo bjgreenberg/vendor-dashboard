@@ -125,7 +125,7 @@ a future non-Cloudflare deployment possible.
   marked `service_disruption` painted the row Major outage). Their `impact`
   is a forecast and never votes; a planned event votes `maintenance` while
   `in_progress` or still `scheduled` inside `beginsAt`..`endsAt`, and is
-  nothing otherwise. An unseen planned status, or a scheduled event with an
+  nothing otherwise (`completed`, `resolved` since 2026-12-08, `canceled`). An unseen planned status, or a scheduled event with an
   unreadable, empty or inverted window, fails closed to `unknown`. A window
   is readable only as strict ISO-8601 with an offset and a real calendar
   instant (`Date.parse` reads "December 8" as 2001 and rolls Feb 31 into

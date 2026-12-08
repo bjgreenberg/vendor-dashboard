@@ -30,13 +30,13 @@
  *
  * PLANNED EVENTS share the incidents feed (seen live 2026-11-25): entries with
  * `isPlanned: true` and `type` `maintenance` or `release`, whose status words
- * are `scheduled`, `in_progress`, `completed` and `canceled`, with a
- * `beginsAt`/`endsAt` window. Their `impact` is what the vendor expects DURING
+ * are `scheduled`, `in_progress`, `completed`, `resolved` (seen 2026-12-08)
+ * and `canceled`, with a `beginsAt`/`endsAt` window. Their `impact` is what the vendor expects DURING
  * the window, so it never votes. A planned event is live when it is
  * `in_progress`, or still `scheduled` inside its window (the word lags the
  * clock); a live one votes `maintenance` and leads the card unless something
- * worse does. Completed or canceled, or still `scheduled` before or after its
- * window, it is not the row. The window is one span: an event announcing two
+ * worse does. Completed, resolved or canceled, or still `scheduled` before or
+ * after its window, it is not the row. The window is one span: an event announcing two
  * nights of downtime under one beginsAt..endsAt reads maintenance between them
  * while it stays `scheduled`. Before this, three December releases marked `service_disruption`
  * painted the row Major outage a fortnight early. Components still vote
@@ -66,8 +66,12 @@ const STATUS_MAP = Object.freeze({
 
 /** Entry types that mark a planned event even if `isPlanned` goes missing. */
 const PLANNED_TYPES = new Set(['maintenance', 'release']);
-/** Planned-event status words after which the event is over. */
-const PLANNED_OVER = new Set(['completed', 'canceled', 'cancelled']);
+/**
+ * Planned-event status words after which the event is over. `resolved` was
+ * first seen on a planned release on 2026-12-08 (Rel 6373, "The scheduled event
+ * concluded … as planned"); until it was listed the row read Unknown (#223).
+ */
+const PLANNED_OVER = new Set(['completed', 'resolved', 'canceled', 'cancelled']);
 
 /**
  * Strict ISO-8601 with an explicit offset. `Date.parse` alone accepts far

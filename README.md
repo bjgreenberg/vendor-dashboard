@@ -12,7 +12,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13942/badge)](https://www.bestpractices.dev/projects/13942)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org/en/v1.0.0/)
 
-Last updated: 2026-11-30 02:31 PM CST
+Last updated: 2026-12-08 10:25 AM CST
 
 Monitors the live operational status of a configurable set of SaaS and cloud
 services by polling each vendor's own public status endpoint, and serves a
@@ -908,10 +908,11 @@ One workflow per gate (mirroring the skill repo), so each carries its own live b
   publishes a component tree and an incident list. Since at least November
   2026 that list also carries planned events (`isPlanned: true`, type
   `maintenance` or `release`, statuses `scheduled`/`in_progress`/`completed`/
-  `canceled`, with a `beginsAt`/`endsAt` window). A planned event reads as
+  `resolved`/`canceled`, with a `beginsAt`/`endsAt` window; `resolved` first
+  appeared on a finished release on 2026-12-08, #223). A planned event reads as
   `maintenance` while it is `in_progress` or still `scheduled` inside its
-  window; completed, canceled, or scheduled outside its window, it is not the
-  row, and its forecast `impact` never votes. The retired endpoint's
+  window; completed, resolved, canceled, or scheduled outside its window, it
+  is not the row, and its forecast `impact` never votes. The retired endpoint's
   301-to-HTML is what the row's `unknown` fail-closed path looked like in
   practice — one row, visible warning, no false green.
 - **No uptime history UI yet.** History *is* recorded from day one; only the
