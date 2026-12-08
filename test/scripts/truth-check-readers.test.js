@@ -141,11 +141,16 @@ describe('Docusign — components and open incidents', () => {
   it('the live capture of 2026-11-25 (future releases, finished maintenance): fine', () => {
     expect(judge(ds, (i) => (i === 0 ? comps : plannedCapture), t('2026-11-25T14:50:00Z')).verdict).toBe('fine');
   });
-  it('a planned event before its window, completed or canceled: fine', () => {
+  it('a planned event before its window, completed, canceled or resolved: fine', () => {
+    // `resolved` closes a planned event too (live 2026-12-08, watchdog #223).
     expect(judge(ds, (i) => (i === 0 ? comps : release({})), t('2026-12-08T02:00:00Z')).verdict).toBe('fine');
-    for (const status of ['completed', 'canceled']) {
+    for (const status of ['completed', 'canceled', 'resolved']) {
       expect(judge(ds, (i) => (i === 0 ? comps : release({ status })), t('2026-12-08T04:00:00Z')).verdict, status).toBe('fine');
     }
+  });
+  it('the live capture of 2026-12-08 (a release closed as "resolved", watchdog #223): fine', () => {
+    const capture = fixture('Docusign-incidents-planned-resolved.json');
+    expect(judge(ds, (i) => (i === 0 ? comps : capture), t('2026-12-08T16:24:00Z')).verdict).toBe('fine');
   });
   it('a planned event in progress, or scheduled and inside its window: trouble', () => {
     expect(judge(ds, (i) => (i === 0 ? comps : release({ status: 'in_progress' })), t('2026-12-08T04:00:00Z')).verdict).toBe('trouble');

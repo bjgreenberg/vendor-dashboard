@@ -30,8 +30,9 @@
  *
  * PLANNED EVENTS share the incidents feed (seen live 2026-11-25): entries with
  * `isPlanned: true` and `type` `maintenance` or `release`, whose status words
- * are `scheduled`, `in_progress`, `completed` and `canceled`, with a
- * `beginsAt`/`endsAt` window. Their `impact` is what the vendor expects DURING
+ * are `scheduled`, `in_progress`, `completed`, `canceled` — and `resolved`,
+ * which Docusign also uses to close a planned event (seen live 2026-12-08,
+ * watchdog #223) — with a `beginsAt`/`endsAt` window. Their `impact` is what the vendor expects DURING
  * the window, so it never votes. A planned event is live when it is
  * `in_progress`, or still `scheduled` inside its window (the word lags the
  * clock); a live one votes `maintenance` and leads the card unless something
@@ -66,8 +67,13 @@ const STATUS_MAP = Object.freeze({
 
 /** Entry types that mark a planned event even if `isPlanned` goes missing. */
 const PLANNED_TYPES = new Set(['maintenance', 'release']);
-/** Planned-event status words after which the event is over. */
-const PLANNED_OVER = new Set(['completed', 'canceled', 'cancelled']);
+/**
+ * Planned-event status words after which the event is over. `resolved` was
+ * first seen on a planned release 2026-12-08 (watchdog #223): Docusign closed
+ * it with the incident word instead of `completed`, and failing it closed held
+ * the row unknown for 7+ hours after the release ended.
+ */
+const PLANNED_OVER = new Set(['completed', 'canceled', 'cancelled', 'resolved']);
 
 /**
  * Strict ISO-8601 with an explicit offset. `Date.parse` alone accepts far

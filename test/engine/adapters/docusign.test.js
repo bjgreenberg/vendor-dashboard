@@ -242,12 +242,26 @@ describe('docusign (health.docusign.com components + incidents feeds)', () => {
       expect(r.severity).toBe(SEVERITY.OPERATIONAL);
     });
 
-    it('completed and canceled events cast no vote, whatever their impact', () => {
-      for (const status of ['completed', 'canceled', 'Cancelled']) {
+    it('completed, canceled and resolved events cast no vote, whatever their impact', () => {
+      // `resolved` on a PLANNED event was first seen live 2026-12-08: a release
+      // closed with it instead of `completed` failed closed and held the row
+      // unknown for 7+ hours (endpoint-rot watchdog #223).
+      for (const status of ['completed', 'canceled', 'Cancelled', 'resolved']) {
         const r = parseDocusign(fixture('Docusign-components'), opts({ incidents: one({ status }), now: at('2026-12-08T04:00:00Z') }));
         expect(r.severity, status).toBe(SEVERITY.OPERATIONAL);
         expect(r.incidentName, status).toBe('');
+        expect(r.warnings, status).toEqual([]);
       }
+    });
+
+    it('the live capture of 2026-12-08 reads operational: a release closed as "resolved" is over (watchdog #223)', () => {
+      const r = parseDocusign(fixture('Docusign-components'), opts({
+        incidents: fixture('Docusign-incidents-planned-resolved'),
+        now: at('2026-12-08T16:24:00Z'),
+      }));
+      expect(r.severity).toBe(SEVERITY.OPERATIONAL);
+      expect(r.incidentName).toBe('');
+      expect(r.warnings).toEqual([]);
     });
 
     it('an in-progress event is maintenance, with its title and latest update on the card', () => {
