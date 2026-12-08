@@ -1,0 +1,946 @@
+{
+  "incidents": [
+    {
+      "id": "15151c05affa2a38cd28c283d98fcf42",
+      "incidentId": "cc69175a88c3323cbfeb11744868d894",
+      "title": "Insight (Seal) Release 8.6.0.2 on December 8, 2026 at 03:00 UTC (Rel 6373) (Incident 6373)",
+      "status": "resolved",
+      "impact": "available",
+      "events": [
+        {
+          "id": "05405e49c6e3587e740dc46e6f5676aa",
+          "body": "The scheduled event concluded Friday, December 8, 2026 9:00 AM UTC as planned.",
+          "status": "resolved",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-08T08:52:00Z",
+          "createdAt": "2026-12-08T08:52:36.498103Z",
+          "updatedAt": "2026-12-08T12:39:46.148656Z"
+        },
+        {
+          "id": "9c98f2d1054b2eba506412b45f017312",
+          "body": "The scheduled maintenance to release Insight 8.6.0.2 is in progress. We will post an update when the maintenance is complete.",
+          "status": "in_progress",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-08T02:47:00Z",
+          "createdAt": "2026-12-08T02:47:37.625521Z",
+          "updatedAt": "2026-12-08T04:27:05.209871Z"
+        },
+        {
+          "id": "5b6b3f5b94d275b6b64502bd5fcbed6d",
+          "body": "Docusign Insight 8.6.0.2 Production Release\n\nDocusign will conduct scheduled maintenance to release Insight 8.6.0.2 to customers in December 2026. Customers’ service will be unavailable on Tuesday, December 8 from 3:00 AM UTC to 9:00 AM UTC.\n\nWe apologize for any inconvenience this may cause and advise users who encounter errors during these times to retry their activity after the maintenance window has concluded.\n\nPlease contact Docusign Support if you have any questions or concerns.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-02T00:41:31.72289Z",
+          "createdAt": "2026-12-02T00:41:31.75429Z",
+          "updatedAt": "2026-12-02T00:41:31.75429Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-12-01T22:03:49.014922Z",
+      "updatedAt": "2026-12-08T12:39:46.148656Z",
+      "components": [
+        {
+          "id": "fc5704ae014940760abb0462b275533a",
+          "name": "NA.E",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": "2026-12-08T02:47:00Z",
+      "monitoringAt": null,
+      "resolvedAt": "2026-12-08T08:52:00Z",
+      "type": "release",
+      "isPlanned": true,
+      "beginsAt": "2026-12-08T03:00:00Z",
+      "endsAt": "2026-12-08T09:00:00Z",
+      "timelineState": "past"
+    },
+    {
+      "id": "b92b4e6b44e129df31a33b983c9ad966",
+      "incidentId": "c0a07eba5709073c95689e8462c0a934",
+      "title": "Insight (Seal) Release 8.6.0.2 on December 7, 2026 at 03:00 UTC (Rel 6314)",
+      "status": "completed",
+      "impact": "service_disruption",
+      "events": [
+        {
+          "id": "7adf4434b5b2b514850800e3ce30e8f4",
+          "body": "The scheduled maintenance was completed successfully.",
+          "status": "completed",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-07T10:24:58.130934Z",
+          "createdAt": "2026-12-07T10:24:58.163385Z",
+          "updatedAt": "2026-12-07T10:24:58.163385Z"
+        },
+        {
+          "id": "b1ef030e9ad1ab7e82d3a4411e8faa0a",
+          "body": "The scheduled maintenance to release Insight 8.6.0.2 is now in progress. We will post an update when the maintenance is complete.",
+          "status": "in_progress",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-07T03:53:00Z",
+          "createdAt": "2026-12-07T03:53:08.058697Z",
+          "updatedAt": "2026-12-08T04:28:41.180433Z"
+        },
+        {
+          "id": "5d0304655b961fc5fa446ab046bb9c4b",
+          "body": "Docusign Insight 8.6.0.2 Production Release \n\nDocusign will conduct scheduled maintenance to release Insight 8.6.0.2 to customers in December 2026. Customers’ service will be unavailable on Monday, December 7, 2026, from 3:00 AM UTC to 9:00 AM UTC.\n\nWe apologize for any inconvenience this may cause and advise users who encounter errors during these times to retry their activity after the maintenance window has concluded.\n\nPlease contact Docusign Support if you have any questions or concerns.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-25T13:59:30.208488Z",
+          "createdAt": "2026-11-25T13:59:30.239703Z",
+          "updatedAt": "2026-11-25T13:59:30.239703Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-11-21T08:03:55.692907Z",
+      "updatedAt": "2026-12-08T04:28:41.180433Z",
+      "components": [
+        {
+          "id": "704edb8eab0066016ececcb64804b616",
+          "name": "NA.NE",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "c7381ea9a8a9448006588649badbadd8",
+          "name": "NA.W",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": "2026-12-07T03:53:00Z",
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "release",
+      "isPlanned": true,
+      "beginsAt": "2026-12-07T03:00:00Z",
+      "endsAt": "2026-12-07T09:00:00Z",
+      "timelineState": "past"
+    },
+    {
+      "id": "8ff113aa4ff7cd5e7ae721f29103218e",
+      "incidentId": "06230139f44fcce093439ee282f09517",
+      "title": "Insight (Seal) Release 8.6.0.2 on December 4, 2026 at 01:00 UTC (Rel 6315)",
+      "status": "completed",
+      "impact": "service_disruption",
+      "events": [
+        {
+          "id": "e1804e10bf71316767ba44f940c6fff0",
+          "body": "The scheduled event concluded Friday, December 4, 2026 7:00 AM UTC as planned.",
+          "status": "completed",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-06T18:14:00Z",
+          "createdAt": "2026-12-06T18:14:34.519275Z",
+          "updatedAt": "2026-12-07T04:20:32.588099Z"
+        },
+        {
+          "id": "e70c9bcfcd70c54391cc55a985220c2b",
+          "body": "Docusign Insight 8.6.0.2 Production Release \n\nDocusign will conduct scheduled maintenance to release Insight 8.6.0.2 to customers in December 2026. Customers’ service will be unavailable on Friday, December 4, 2026, from 1:00 AM UTC to 7:00 AM UTC.\n\nWe apologize for any inconvenience this may cause and advise users who encounter errors during these times to retry their activity after the maintenance window has concluded.\n\n\nPlease contact Docusign Support if you have any questions or concerns.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-25T13:58:37.418635Z",
+          "createdAt": "2026-11-25T13:58:37.450164Z",
+          "updatedAt": "2026-11-25T13:58:37.450164Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-11-21T08:18:58.240696Z",
+      "updatedAt": "2026-12-07T04:20:32.588099Z",
+      "components": [
+        {
+          "id": "f13bdc1842f66755cbd42c51c6d6b313",
+          "name": "EU.C",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "43af3a99342d54558e2cff227fb711be",
+          "name": "EU.N",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "54ce2a643cf0063e30234f4f87d62a96",
+          "name": "EU.W",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "release",
+      "isPlanned": true,
+      "beginsAt": "2026-12-04T01:00:00Z",
+      "endsAt": "2026-12-04T07:00:00Z",
+      "timelineState": "past"
+    },
+    {
+      "id": "1c852c030057e76e3786e409ea11dd90",
+      "incidentId": "baf6a630af65a846ef115a6dd682c53a",
+      "title": "Processing Delays for Agreement Manager (Incident 6404)",
+      "status": "resolved",
+      "impact": "performance_degradation",
+      "events": [
+        {
+          "id": "7177e133220cc77e1acd9498cadc41ce",
+          "body": "The incident has been resolved. Incident duration and timelines are subject to revision pending the results of any related investigation.\nCustomers may have experienced unexpected delays in Agreement Manager from 2026-12-04 4:11 PM UTC until 2026-12-04 10:37 PM UTC.",
+          "status": "resolved",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-04T22:40:51.386612Z",
+          "createdAt": "2026-12-04T22:40:51.418322Z",
+          "updatedAt": "2026-12-04T22:40:51.418322Z"
+        },
+        {
+          "id": "7456dee988e555584b03fa8557d19cea",
+          "body": "Engineering teams are continuing to take steps towards mitigation and are actively monitoring the results.",
+          "status": "identified",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-04T22:17:05.348504Z",
+          "createdAt": "2026-12-04T22:17:05.380091Z",
+          "updatedAt": "2026-12-04T22:17:05.380091Z"
+        },
+        {
+          "id": "0efba1fec74d571c8c8803521a4ee734",
+          "body": "We are continuing to investigate the issue.",
+          "status": "identified",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-04T21:27:12.066582Z",
+          "createdAt": "2026-12-04T21:27:12.097512Z",
+          "updatedAt": "2026-12-04T21:27:12.097512Z"
+        },
+        {
+          "id": "895ed2178b92696548917318df3d1010",
+          "body": "Engineering teams have identified what they believe to be root case and are now taking steps towards mitigation.",
+          "status": "identified",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-04T20:09:13.02075Z",
+          "createdAt": "2026-12-04T20:09:13.054153Z",
+          "updatedAt": "2026-12-04T20:09:13.054153Z"
+        },
+        {
+          "id": "3a43a09794eb7682eb05e257b37734b6",
+          "body": "We are continuing to investigate the issue.",
+          "status": "investigating",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-04T19:07:16.163861Z",
+          "createdAt": "2026-12-04T19:07:16.197651Z",
+          "updatedAt": "2026-12-04T19:07:16.197651Z"
+        },
+        {
+          "id": "3cb239c2cfe3dd6a35a35a13f612282a",
+          "body": "We are continuing to investigate the issue.",
+          "status": "investigating",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-04T18:25:25.427624Z",
+          "createdAt": "2026-12-04T18:25:25.462096Z",
+          "updatedAt": "2026-12-04T18:25:25.462096Z"
+        },
+        {
+          "id": "8663fad3be740f023187c07de8a9ae1b",
+          "body": "We are aware of an issue affecting document processing in Docusign Agreement Manager for customers. Our engineering team is currently investigating and working on a resolution.",
+          "status": "investigating",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-04T17:42:52.372873Z",
+          "createdAt": "2026-12-04T17:42:52.459252Z",
+          "updatedAt": "2026-12-04T17:42:52.459252Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-12-04T17:42:52.459252Z",
+      "updatedAt": "2026-12-04T22:40:51.418322Z",
+      "components": [
+        {
+          "id": "e10832f0216a1ad993d00e7321fa6c5b",
+          "name": "DEMO",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "984de50b4ab4db42cb7c3eb01f707ed7",
+          "name": "US",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": "2026-12-04T17:42:52.372873Z",
+      "monitoringAt": null,
+      "resolvedAt": "2026-12-04T22:40:51.386612Z",
+      "type": "incident",
+      "isPlanned": false,
+      "beginsAt": null,
+      "endsAt": null,
+      "timelineState": "past"
+    },
+    {
+      "id": "767b0ca8fd03cfa8fc427c351cc139c7",
+      "incidentId": "c451ceb317433a7717d3fe6b2cc4a290",
+      "title": "Insight (Seal) Release 8.6.0.2 on December 8, 2026 at 03:00 UTC (Rel 6318)",
+      "status": "canceled",
+      "impact": "service_disruption",
+      "events": [
+        {
+          "id": "aae7bdfee320aaf37b385d78113f630f",
+          "body": "This is being canceled as a duplicate post of Rel 6373.",
+          "status": "canceled",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-03T23:53:21.165446Z",
+          "createdAt": "2026-12-03T23:53:21.198983Z",
+          "updatedAt": "2026-12-03T23:53:21.198983Z"
+        },
+        {
+          "id": "e0e94e4370310a3c925ef9c3430e97a0",
+          "body": "Docusign Insight 8.6.0.2 Production Release\n\nDocusign will conduct scheduled maintenance to release Insight 8.6.0.2 to customers in December 2026. Customers’ service will be unavailable on Tuesday, December 8 from 3:00 AM UTC to 9:00 AM UTC.\n\nWe apologize for any inconvenience this may cause and advise users who encounter errors during these times to retry their activity after the maintenance window has concluded.\n\nPlease contact Docusign Support if you have any questions or concerns.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-25T14:00:00Z",
+          "createdAt": "2026-11-25T14:00:12.452748Z",
+          "updatedAt": "2026-11-26T17:18:39.997991Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-11-21T08:40:04.48064Z",
+      "updatedAt": "2026-12-03T23:53:21.198983Z",
+      "components": [
+        {
+          "id": "fc5704ae014940760abb0462b275533a",
+          "name": "NA.E",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "release",
+      "isPlanned": true,
+      "beginsAt": "2026-12-08T03:00:00Z",
+      "endsAt": "2026-12-09T09:00:00Z",
+      "timelineState": "past"
+    },
+    {
+      "id": "c0f1dc6b01032761941d015480243d66",
+      "incidentId": "b2449c046e3e14583aac899664b602f5",
+      "title": "Customers may be unable to convert files to PDF (Incident 6387)",
+      "status": "resolved",
+      "impact": "performance_degradation",
+      "events": [
+        {
+          "id": "cfe46b98cd3445cec521c0ffa09143e0",
+          "body": "The incident has been resolved. Incident duration and timelines are subject to revision pending the results of any related investigation.\n\nCustomers may have experienced issues converting documents to PDF from 2026-12-03 01:00 AM UTC until 2026-12-03 05:38 AM UTC.",
+          "status": "resolved",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-03T05:46:59.788628Z",
+          "createdAt": "2026-12-03T05:46:59.819976Z",
+          "updatedAt": "2026-12-03T05:46:59.819976Z"
+        },
+        {
+          "id": "68b659445b6ebd1c2ea859b4cde6f11c",
+          "body": "Teams have put a potential mitigation step in place for affected customers and we are monitoring the results for signs of recovery.",
+          "status": "monitoring",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-03T05:29:15.514317Z",
+          "createdAt": "2026-12-03T05:29:15.545601Z",
+          "updatedAt": "2026-12-03T05:29:15.545601Z"
+        },
+        {
+          "id": "728260594432f9facda2b125741a9e76",
+          "body": "We continue to investigate the issue and additional resources have been engaged.",
+          "status": "investigating",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-03T04:28:43.35138Z",
+          "createdAt": "2026-12-03T04:28:43.384934Z",
+          "updatedAt": "2026-12-03T04:28:43.384934Z"
+        },
+        {
+          "id": "5293952eb086f5aedd061c41f1224550",
+          "body": "We continue to investigate this issue both internally and with the assistance of third party support teams.",
+          "status": "investigating",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-03T04:07:42.336352Z",
+          "createdAt": "2026-12-03T04:07:42.368414Z",
+          "updatedAt": "2026-12-03T04:07:42.368414Z"
+        },
+        {
+          "id": "c2c88acb90a23034490e5294d36c26a3",
+          "body": "We continue to investigate the issue and additional resources have been engaged.",
+          "status": "investigating",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-03T03:15:40.023318Z",
+          "createdAt": "2026-12-03T03:15:40.054656Z",
+          "updatedAt": "2026-12-03T03:15:40.054656Z"
+        },
+        {
+          "id": "35e27e4d576608c54e475f3f0befbfeb",
+          "body": "We are continuing to investigate this issue.",
+          "status": "investigating",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-03T03:07:21.469733Z",
+          "createdAt": "2026-12-03T03:07:21.501301Z",
+          "updatedAt": "2026-12-03T03:07:21.501301Z"
+        },
+        {
+          "id": "343addf3244c6613452256d4ccbd8580",
+          "body": "Customers may experience degradation with DocGen or an inability to convert files to PDF. Our engineering team has been engaged and is actively working to identify and resolve this issue.",
+          "status": "investigating",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-03T03:00:00Z",
+          "createdAt": "2026-12-03T03:00:30.769612Z",
+          "updatedAt": "2026-12-03T03:07:16.193459Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-12-03T03:00:30.769612Z",
+      "updatedAt": "2026-12-03T05:46:59.819976Z",
+      "components": [
+        {
+          "id": "b4a1622a6f11e6efbd0cd1553df8c58d",
+          "name": "NA11",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "b168c06ef95c6967d1fc2a839a3d439a",
+          "name": "S1.US",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "e3728f42f402c16b549ce4131306cc90",
+          "name": "S2.US",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "601525db36a0da2280014cd7224eb286",
+          "name": "S1.EU",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "414fc11cb8695a1901dcbba793e96be3",
+          "name": "NA21",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "b0f77384044fc278b4a2a059875caf41",
+          "name": "US11",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "451aee79c0a7cdf6a294aa19547df818",
+          "name": "NA1",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "320a6d6a20274af2d069a435f0e171af",
+          "name": "NA3",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "7f80078ed3cdd3264d8070916c92a821",
+          "name": "NA4",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "c593a04e92f5b48dc7033d0553201983",
+          "name": "EU",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "08b7eaa65d7ba27db5a30b064749b0d4",
+          "name": "EU21",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": "2026-12-03T03:00:00Z",
+      "monitoringAt": "2026-12-03T05:29:15.514317Z",
+      "resolvedAt": "2026-12-03T05:46:59.788628Z",
+      "type": "incident",
+      "isPlanned": false,
+      "beginsAt": null,
+      "endsAt": null,
+      "timelineState": "past"
+    },
+    {
+      "id": "306f45d1a63fda42d1431985f2acf1d2",
+      "incidentId": "f9709b69415236f2a6ad1b2ffe7965ad",
+      "title": "Customers may experience email notification errors for PostFinish and docusignxml (Incident 6334)",
+      "status": "resolved",
+      "impact": "performance_degradation",
+      "events": [
+        {
+          "id": "df89eb0649f25c412473fce70b9b9bc1",
+          "body": "The incident has been resolved. Incident duration and timelines are subject to revision pending the results of any related investigation. Customers may have experienced email notification errors for PostFinish and docusignxml from 2026-11-24 06:50 PM UTC until 2026-11-24 07:48 PM UTC.",
+          "status": "resolved",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-24T19:49:00Z",
+          "createdAt": "2026-11-24T19:49:59.444768Z",
+          "updatedAt": "2026-11-24T20:42:59.856852Z"
+        },
+        {
+          "id": "2e5cf27b1dac7fda7899625aece9b2eb",
+          "body": "A fix has been implemented and we are monitoring the results.",
+          "status": "monitoring",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-24T19:48:59.82675Z",
+          "createdAt": "2026-11-24T19:48:59.859374Z",
+          "updatedAt": "2026-11-24T19:48:59.859374Z"
+        },
+        {
+          "id": "cc4fb93e85c207283437e834950fb27a",
+          "body": "We are actively investigating this issue.",
+          "status": "investigating",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-24T19:32:18.036599Z",
+          "createdAt": "2026-11-24T19:32:18.12288Z",
+          "updatedAt": "2026-11-24T19:32:18.12288Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-11-24T19:32:18.12288Z",
+      "updatedAt": "2026-11-24T20:42:59.856852Z",
+      "components": [
+        {
+          "id": "7f80078ed3cdd3264d8070916c92a821",
+          "name": "NA4",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "cba28e4c0700328a0bd7dbcf2c40cb26",
+          "name": "NA2",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "320a6d6a20274af2d069a435f0e171af",
+          "name": "NA3",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "451aee79c0a7cdf6a294aa19547df818",
+          "name": "NA1",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": "2026-11-24T19:32:18.036599Z",
+      "monitoringAt": "2026-11-24T19:48:59.82675Z",
+      "resolvedAt": "2026-11-24T19:49:00Z",
+      "type": "incident",
+      "isPlanned": false,
+      "beginsAt": null,
+      "endsAt": null,
+      "timelineState": "past"
+    },
+    {
+      "id": "34b70a2cce7a54a08f7e4147a82fd521",
+      "incidentId": "2ccb450fa8ae7017e85ff66907ea19c6",
+      "title": "Maintenance for CLM customers on November 21, 2026 at 18:00 UTC (Maint 6216)",
+      "status": "completed",
+      "impact": "performance_degradation",
+      "events": [
+        {
+          "id": "ef9f7c1f59dee19cdb2cf99883bc4bfe",
+          "body": "This maintenance has completed. During the maintenance window, some product functions may have been briefly unavailable.",
+          "status": "completed",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-21T18:45:00Z",
+          "createdAt": "2026-11-21T18:45:37.429561Z",
+          "updatedAt": "2026-11-21T18:58:30.402388Z"
+        },
+        {
+          "id": "f3df14124de79862cadc04204261c7ec",
+          "body": "Our primary upgrade has completed and we are actively monitoring.",
+          "status": "in_progress",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-21T18:33:58.991504Z",
+          "createdAt": "2026-11-21T18:33:59.02132Z",
+          "updatedAt": "2026-11-21T18:33:59.02132Z"
+        },
+        {
+          "id": "bf014cd62881185e722545b95105a331",
+          "body": "This planned maintenance is now in progress.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-21T18:10:08.285823Z",
+          "createdAt": "2026-11-21T18:10:08.317264Z",
+          "updatedAt": "2026-11-21T18:10:08.317264Z"
+        },
+        {
+          "id": "a493f4b2e4e515aff87ae173462adf02",
+          "body": "Docusign will be conducting maintenance for CLM Prod US S1 on Saturday 21st November 2026, from 6 PM UTC to 9 PM UTC.\n\nDuring the maintenance window, some product functions might be briefly unavailable for up to 10 minutes, including:\n\n-   UI previews\n    \n-   Workflow steps\n    \n-   Standard attributions\n    \n-   Party agreement\n    \n\nUsers might also encounter slower response times in the user interface during the window. Workflow processing will continue to function as expected during the maintenance window.\n\nPlease contact [Docusign Support](https://support.docusign.com/s/?language=en_US) if you have any questions or concerns, and check back here for any updates regarding the schedule.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-11T21:41:00Z",
+          "createdAt": "2026-11-11T21:41:38.374311Z",
+          "updatedAt": "2026-11-11T22:19:43.880564Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-11-11T21:37:56.066285Z",
+      "updatedAt": "2026-11-21T18:58:30.402388Z",
+      "components": [
+        {
+          "id": "b168c06ef95c6967d1fc2a839a3d439a",
+          "name": "S1.US",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": "2026-11-21T18:33:58.991504Z",
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "maintenance",
+      "isPlanned": true,
+      "beginsAt": "2026-11-21T18:00:00Z",
+      "endsAt": "2026-11-21T21:00:00Z",
+      "timelineState": "past"
+    },
+    {
+      "id": "f38eb924dd8aa440856c6365182aee26",
+      "incidentId": "ef69eda56115e7d272679561e9010895",
+      "title": "Maintenance for CLM customers on November 20, 2026 at 03:00 UTC (Maint 6218)",
+      "status": "canceled",
+      "impact": "performance_degradation",
+      "events": [
+        {
+          "id": "58f7706fd4a369f0ea52de678351b709",
+          "body": "This maintenance window has been canceled and will be rescheduled.",
+          "status": "canceled",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-20T03:30:30.167103Z",
+          "createdAt": "2026-11-20T03:30:30.198804Z",
+          "updatedAt": "2026-11-20T03:30:30.198804Z"
+        },
+        {
+          "id": "8d5286d13cbc2d444d62df7ae9537fa4",
+          "body": "Docusign will be conducting maintenance impacting CLM S2.US customers on Friday, November 20, 2026, from 03:00 AM UTC to 04:00 AM UTC.\n\nDuring this time, CLM S2.US customers may experience brief periods of service interruption. If you encounter any disruption, please retry your action or wait until the maintenance window has ended.\n\nPlease contact Docusign Support if you have any questions or concerns, and check back here for any updates regarding the schedule.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-11T22:37:31.178591Z",
+          "createdAt": "2026-11-11T22:37:31.198467Z",
+          "updatedAt": "2026-11-11T22:37:31.198467Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-11-11T22:36:47.872389Z",
+      "updatedAt": "2026-11-20T03:30:30.198804Z",
+      "components": [
+        {
+          "id": "e3728f42f402c16b549ce4131306cc90",
+          "name": "S2.US",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "maintenance",
+      "isPlanned": true,
+      "beginsAt": "2026-11-20T03:00:00Z",
+      "endsAt": "2026-11-20T04:00:00Z",
+      "timelineState": "past"
+    },
+    {
+      "id": "0b98f060952db7c2f3b4fdf7db96cf20",
+      "incidentId": "6327bd1cf2afa7eaf46b4e7b3e8252cf",
+      "title": "Maintenance for CLM customers on November 20, 2026 at 03:00 UTC (Maint 6215)",
+      "status": "canceled",
+      "impact": "performance_degradation",
+      "events": [
+        {
+          "id": "9ef655dbe98453d970b60c3bb6f8f072",
+          "body": "Incorrect date: A new maintenance window will be posted shortly.",
+          "status": "canceled",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-11T22:33:16.481746Z",
+          "createdAt": "2026-11-11T22:33:16.501259Z",
+          "updatedAt": "2026-11-11T22:33:16.501259Z"
+        },
+        {
+          "id": "2149cb83451c8868083a621febb3cefe",
+          "body": "Docusign will be conducting maintenance impacting CLM S2.US customers on Friday, November 20, 2026, from 03:00 AM UTC to 04:00 AM UTC.\n\nDuring this time, CLM S2.US customers may experience brief periods of service interruption. If you encounter any disruption, please retry your action or wait until the maintenance window has ended.\n\nPlease contact [Docusign Support](https://support.docusign.com/s/?language=en_US) if you have any questions or concerns, and check back here for any updates regarding the schedule.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-11T21:38:00Z",
+          "createdAt": "2026-11-11T21:38:05.785538Z",
+          "updatedAt": "2026-11-11T22:21:38.472599Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-11-11T21:37:00.252259Z",
+      "updatedAt": "2026-11-11T22:33:16.501259Z",
+      "components": [
+        {
+          "id": "e3728f42f402c16b549ce4131306cc90",
+          "name": "S2.US",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "maintenance",
+      "isPlanned": true,
+      "beginsAt": "2026-11-21T03:00:00Z",
+      "endsAt": "2026-11-21T04:00:00Z",
+      "timelineState": "past"
+    },
+    {
+      "id": "af0f8dcf25c497fe7e83c8b45e75bca2",
+      "incidentId": "be5aa538f99565a35bc0b4b73c76fd6b",
+      "title": "Maintenance for Insight (Seal) customers on December 23, 2026 at 03:00 UTC (Maint 6418)",
+      "status": "scheduled",
+      "impact": "service_disruption",
+      "events": [
+        {
+          "id": "392ed62d84f5fe884568d5757e49fc81",
+          "body": "Docusign will be conducting scheduled maintenance for Insight. This maintenance will result in regional service disruptions during the following window:\n\nInsight US Central Production: Customers’ service will be unavailable on December 23, 2026, between 3 AM UTC to 9 AM UTC.\n\nWe apologize for any inconvenience this may cause and advise users who encounter errors during these times to retry their activity after the maintenance window has concluded.\n\nPlease contact [Docusign Support](https://support.docusign.com/s/?language=en_US) if you have any questions or concerns and check back here for any updates regarding the schedule.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-07T17:40:00Z",
+          "createdAt": "2026-12-07T17:40:28.522634Z",
+          "updatedAt": "2026-12-07T17:43:26.465296Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-12-04T21:53:41.572806Z",
+      "updatedAt": "2026-12-07T17:43:26.465296Z",
+      "components": [
+        {
+          "id": "45050065c783bd2c971638c9b713eb04",
+          "name": "NA.C",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "maintenance",
+      "isPlanned": true,
+      "beginsAt": "2026-12-23T03:00:00Z",
+      "endsAt": "2026-12-23T09:00:00Z",
+      "timelineState": "future"
+    },
+    {
+      "id": "920db0f45689a49b1cb145d20f9ce621",
+      "incidentId": "dff4cbfa7298c4036939ca01961cda3b",
+      "title": "Maintenance for Insight (Seal) customers on December 22, 2026 at 01:00 UTC (Maint 6417)",
+      "status": "scheduled",
+      "impact": "service_disruption",
+      "events": [
+        {
+          "id": "eaf934b852f37ff626a93d1c1037a34f",
+          "body": "Docusign will be conducting scheduled maintenance for Insight. This maintenance will result in regional service disruptions during the following window:\n\nInsight US West and Northeast and Insight Europe (West, North) Production: Customers’ service will be unavailable on December 22, 2026, between 1 AM UTC to 7 AM UTC.\n\nWe apologize for any inconvenience this may cause and advise users who encounter errors during these times to retry their activity after the maintenance window has concluded.\n\nPlease contact [Docusign Support](https://support.docusign.com/s/?language=en_US) if you have any questions or concerns and check back here for any updates regarding the schedule.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-07T17:37:00Z",
+          "createdAt": "2026-12-07T17:37:58.7845Z",
+          "updatedAt": "2026-12-07T17:43:20.355421Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-12-04T21:47:50.004158Z",
+      "updatedAt": "2026-12-07T17:43:20.355421Z",
+      "components": [
+        {
+          "id": "f13bdc1842f66755cbd42c51c6d6b313",
+          "name": "EU.C",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "43af3a99342d54558e2cff227fb711be",
+          "name": "EU.N",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "54ce2a643cf0063e30234f4f87d62a96",
+          "name": "EU.W",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "704edb8eab0066016ececcb64804b616",
+          "name": "NA.NE",
+          "status": "performance_degradation"
+        },
+        {
+          "id": "c7381ea9a8a9448006588649badbadd8",
+          "name": "NA.W",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "maintenance",
+      "isPlanned": true,
+      "beginsAt": "2026-12-22T01:00:00Z",
+      "endsAt": "2026-12-22T07:00:00Z",
+      "timelineState": "future"
+    },
+    {
+      "id": "e3b7d55e8721ef4aa2ba6cb67636c355",
+      "incidentId": "0dcae51fb4eefae8e39bb47b9d308350",
+      "title": "Maintenance for Insight (Seal) customers on December 21, 2026 at 03:00 UTC (Maint 6416)",
+      "status": "scheduled",
+      "impact": "service_disruption",
+      "events": [
+        {
+          "id": "3b5cbe33f4e5cedb170417445e97657d",
+          "body": "Docusign will be conducting scheduled maintenance for Insight. This maintenance will result in regional service disruptions during the following window:\n\nInsight US East Production: Customers’ service will be unavailable on December 21, 2026, between 3 AM UTC to 9 AM UTC.\n\nWe apologize for any inconvenience this may cause and advise users who encounter errors during these times to retry their activity after the maintenance window has concluded.\n\nPlease contact [Docusign Support](https://support.docusign.com/s/?language=en_US) if you have any questions or concerns and check back here for any updates regarding the schedule.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-07T17:37:00Z",
+          "createdAt": "2026-12-07T17:37:21.073063Z",
+          "updatedAt": "2026-12-07T17:43:12.412634Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-12-04T21:42:33.62686Z",
+      "updatedAt": "2026-12-07T17:43:12.412634Z",
+      "components": [
+        {
+          "id": "fc5704ae014940760abb0462b275533a",
+          "name": "NA.E",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "maintenance",
+      "isPlanned": true,
+      "beginsAt": "2026-12-21T03:00:00Z",
+      "endsAt": "2026-12-21T09:00:00Z",
+      "timelineState": "future"
+    },
+    {
+      "id": "8a6f483aacff3b7fe56ef762a0ed8103",
+      "incidentId": "8fb06ffac94ad0c20f5c341f9de384b5",
+      "title": "Maintenance for CLM S2.US customers on December 20, 2026 at 03:00 UTC (Maint 6397)",
+      "status": "scheduled",
+      "impact": "service_disruption",
+      "events": [
+        {
+          "id": "6f7f898fed410d87ba7ce7daaf00f647",
+          "body": "Docusign will be conducting maintenance impacting CLM S2.US customers on Saturday, December 20, 2026, from 03:00 AM UTC to 05:00 AM UTC.\n\nDuring this time, CLM S2.US customers may experience brief periods of service interruption. If you encounter any disruption, please retry your action or wait until the maintenance window has ended.\n\nPlease contact Docusign Support if you have any questions or concerns, and check back here for any updates regarding the schedule.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-07T17:42:04.265554Z",
+          "createdAt": "2026-12-07T17:42:04.297361Z",
+          "updatedAt": "2026-12-07T17:42:04.297361Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-12-03T18:39:35.795693Z",
+      "updatedAt": "2026-12-07T17:42:04.297361Z",
+      "components": [
+        {
+          "id": "e3728f42f402c16b549ce4131306cc90",
+          "name": "S2.US",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "maintenance",
+      "isPlanned": true,
+      "beginsAt": "2026-12-20T03:00:00Z",
+      "endsAt": "2026-12-20T05:00:00Z",
+      "timelineState": "future"
+    },
+    {
+      "id": "78ffb3d4c1e66507fd5710b2a1de4322",
+      "incidentId": "aec25b9f4e6f705f80d0a391894dc164",
+      "title": "Insight (Seal) Release 8.6.0.2 on December 11, 2026 at 03:00 UTC (Rel 6356)",
+      "status": "scheduled",
+      "impact": "service_disruption",
+      "events": [
+        {
+          "id": "697e76d8c2345c8cb91606eb9572233f",
+          "body": "Docusign Insight 8.6.0.2 Production Release\n\nDocusign will conduct scheduled maintenance to release Insight 8.6.0.2 to customers in December 2026. Customers’ service will be unavailable on Friday, December 11 from 3:00 AM UTC to 9:00 AM UTC.\n\nWe apologize for any inconvenience this may cause and advise users who encounter errors during these times to retry their activity after the maintenance window has concluded.\n\nPlease contact Docusign Support if you have any questions or concerns.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-01T21:01:29.134652Z",
+          "createdAt": "2026-12-01T21:01:29.165846Z",
+          "updatedAt": "2026-12-01T21:01:29.165846Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-11-30T18:44:37.523064Z",
+      "updatedAt": "2026-12-01T21:01:29.165846Z",
+      "components": [
+        {
+          "id": "45050065c783bd2c971638c9b713eb04",
+          "name": "NA.C",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "release",
+      "isPlanned": true,
+      "beginsAt": "2026-12-11T03:00:00Z",
+      "endsAt": "2026-12-11T09:00:00Z",
+      "timelineState": "near_future"
+    },
+    {
+      "id": "30220685b7480dcd86c7fc7e24fbd503",
+      "incidentId": "f417d23e7b5ad0ffb65156cefc9f16eb",
+      "title": "Insight (Seal) Release 8.6.0.2 on December 9, 2026 at 03:00 UTC (Rel 6355)",
+      "status": "scheduled",
+      "impact": "service_disruption",
+      "events": [
+        {
+          "id": "9461eb0de80008d450a76647d4c1e248",
+          "body": "Docusign Insight 8.6.0.2 Production Release\n\nDocusign will conduct scheduled maintenance to release Insight 8.6.0.2 to customers in December 2026. Customers’ service will be unavailable on Wednesday, December 9 from 3:00 AM UTC to 9:00 AM UTC.\n\nWe apologize for any inconvenience this may cause and advise users who encounter errors during these times to retry their activity after the maintenance window has concluded.\n\nPlease contact Docusign Support if you have any questions or concerns.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-12-01T20:54:25.942266Z",
+          "createdAt": "2026-12-01T20:54:25.973627Z",
+          "updatedAt": "2026-12-01T20:54:25.973627Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-11-30T18:35:39.098792Z",
+      "updatedAt": "2026-12-01T20:54:25.973627Z",
+      "components": [
+        {
+          "id": "fc5704ae014940760abb0462b275533a",
+          "name": "NA.E",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "release",
+      "isPlanned": true,
+      "beginsAt": "2026-12-09T03:00:00Z",
+      "endsAt": "2026-12-09T09:00:00Z",
+      "timelineState": "near_future"
+    },
+    {
+      "id": "e4ef30329fcc54bb5009068382e7b4a9",
+      "incidentId": "95811e9eaa31f6a2a89cbdd6bae0d56f",
+      "title": "Insight (Seal) Release 8.6.0.2 on December 10, 2026 at 03:00 UTC (Rel 6319)",
+      "status": "scheduled",
+      "impact": "service_disruption",
+      "events": [
+        {
+          "id": "4d8a6d2f4ac84b751073befeea0356f5",
+          "body": "Docusign Insight 8.6.0.2 Production Release\n\nDocusign will conduct scheduled maintenance to release Insight 8.6.0.2 to customers in December 2026. Customers’ service will be unavailable on Thursday, December 10 from 3:00 AM UTC to 9:00 AM UTC.\n\nWe apologize for any inconvenience this may cause and advise users who encounter errors during these times to retry their activity after the maintenance window has concluded.\n\nPlease contact Docusign Support if you have any questions or concerns.",
+          "status": "scheduled",
+          "deliverNotifications": true,
+          "displayAt": "2026-11-26T17:21:59.373809Z",
+          "createdAt": "2026-11-26T17:21:59.405941Z",
+          "updatedAt": "2026-11-26T17:21:59.405941Z"
+        }
+      ],
+      "postmortem": null,
+      "createdAt": "2026-11-21T08:51:05.42562Z",
+      "updatedAt": "2026-11-26T17:21:59.405941Z",
+      "components": [
+        {
+          "id": "45050065c783bd2c971638c9b713eb04",
+          "name": "NA.C",
+          "status": "performance_degradation"
+        }
+      ],
+      "startedAt": null,
+      "monitoringAt": null,
+      "resolvedAt": null,
+      "type": "release",
+      "isPlanned": true,
+      "beginsAt": "2026-12-10T03:00:00Z",
+      "endsAt": "2026-12-10T09:00:00Z",
+      "timelineState": "near_future"
+    }
+  ]
+}

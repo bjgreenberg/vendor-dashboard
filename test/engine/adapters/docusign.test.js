@@ -211,7 +211,8 @@ describe('docusign (health.docusign.com components + incidents feeds)', () => {
 
   // Docusign's incidents feed also carries PLANNED events (`isPlanned: true`,
   // type `maintenance` or `release`) with their own status words: scheduled,
-  // in_progress, completed, canceled. Captured live 2026-11-25, when three
+  // in_progress, completed, canceled (and resolved, seen 2026-12-08). Captured
+  // live 2026-11-25, when three
   // December releases marked `service_disruption` painted the row Major outage.
   describe('planned events (maintenance and releases)', () => {
     const planned = () => structuredClone(fixture('Docusign-incidents-planned'));
@@ -275,6 +276,27 @@ describe('docusign (health.docusign.com components + incidents feeds)', () => {
         const r = parseDocusign(fixture('Docusign-components'), opts({ incidents: one(over), now: at('2026-12-08T04:00:00Z') }));
         expect(r.severity, JSON.stringify(over)).toBe(SEVERITY.UNKNOWN);
         expect(r.warnings.join(' '), JSON.stringify(over)).toMatch(/window/);
+      }
+    });
+
+    // Captured live 2026-12-08: a finished release reads `resolved`, the word real
+    // incidents use, beside `completed` and `canceled` (vendor-dashboard #223). The
+    // row read Unknown for 6 h+ over "unrecognized planned-event status".
+    it('the live capture of 2026-12-08 reads operational: a planned event marked resolved is over', () => {
+      const live = fixture('Docusign-incidents-planned-2026-12-08');
+      expect(live.incidents.filter((i) => i.isPlanned && i.status === 'resolved')).toHaveLength(1);
+      const r = parseDocusign(fixture('Docusign-components'), opts({ incidents: live, now: at('2026-12-08T16:22:49Z') }));
+      expect(r.severity).toBe(SEVERITY.OPERATIONAL);
+      expect(r.incidentName).toBe('');
+      expect(r.warnings).toEqual([]);
+    });
+
+    it('a resolved planned event casts no vote, even inside its window and whatever its impact', () => {
+      for (const status of ['resolved', 'Resolved']) {
+        const r = parseDocusign(fixture('Docusign-components'), opts({ incidents: one({ status }), now: at('2026-12-08T04:00:00Z') }));
+        expect(r.severity, status).toBe(SEVERITY.OPERATIONAL);
+        expect(r.incidentName, status).toBe('');
+        expect(r.warnings, status).toEqual([]);
       }
     });
 
