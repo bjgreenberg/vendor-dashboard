@@ -183,11 +183,14 @@ export function parseDocusign(payload, options) {
     if (c && typeof c === 'object' && typeof c.id === 'string') byId.set(c.id, c);
   }
   const childrenOf = new Map();
+  const parentsOf = new Map();
   const hasParent = new Set();
   const link = (parentId, childId) => {
     if (!byId.has(parentId) || !byId.has(childId) || parentId === childId) return;
     if (!childrenOf.has(parentId)) childrenOf.set(parentId, new Set());
     childrenOf.get(parentId).add(childId);
+    if (!parentsOf.has(childId)) parentsOf.set(childId, new Set());
+    parentsOf.get(childId).add(parentId);
     hasParent.add(childId);
   };
   for (const c of byId.values()) {
@@ -234,6 +237,39 @@ export function parseDocusign(payload, options) {
     severity: rollUp(c.id, new Set()),
   }));
 
+  /**
+   * Every root a site rolls up to, walking parent edges (the same union of
+   * edges the roll-up uses). A visited set is enough here: this only collects
+   * roots, it does not count anything per path.
+   */
+  const rootsOf = (id) => {
+    const found = new Set();
+    const seen = new Set();
+    const stack = [id];
+    while (stack.length) {
+      const n = stack.pop();
+      if (seen.has(n)) continue;
+      seen.add(n);
+      const ps = parentsOf.get(n);
+      if (!ps || ps.size === 0) found.add(n);
+      else for (const p of ps) stack.push(p);
+    }
+    return found;
+  };
+  /** root id -> names of the sites a live planned event names under it */
+  const plannedSites = new Map();
+  const markPlanned = (i) => {
+    for (const c of Array.isArray(i.components) ? i.components : []) {
+      if (!(c && typeof c === 'object' && typeof c.id === 'string' && byId.has(c.id))) continue;
+      const site = byId.get(c.id);
+      const label = typeof site.name === 'string' && site.name.trim() ? site.name.trim() : site.id;
+      for (const r of rootsOf(c.id)) {
+        if (!plannedSites.has(r)) plannedSites.set(r, new Set());
+        plannedSites.get(r).add(label);
+      }
+    }
+  };
+
   // Incidents: advisory document, but an ACTIVE one votes.
   let incidentName = '';
   let description = '';
@@ -256,6 +292,7 @@ export function parseDocusign(payload, options) {
           active.push({ incident: i, sev: SEVERITY.UNKNOWN });
         } else if (live) {
           active.push({ incident: i, sev: SEVERITY.MAINTENANCE });
+          markPlanned(i);
         }
         continue;
       }
@@ -297,6 +334,22 @@ export function parseDocusign(payload, options) {
       description = toPlainText(latest?.body);
     }
   }
+
+  // THE PRODUCT A LIVE EVENT NAMES (2026-12-10). Rel 6319 named site NA.C,
+  // under Insight, and the card read Maintenance over "none listed as
+  // affected" with Insight Operational. A live planned event marks the
+  // products its sites roll up to. Display only: the event already votes
+  // maintenance, and worst-of never lowers a product that reads worse. A site
+  // id the tree does not hold marks nothing; the headline still names the event.
+  roots.forEach((root, n) => {
+    const sites = plannedSites.get(root.id);
+    if (!sites) return;
+    components[n] = {
+      ...components[n],
+      severity: worst([components[n].severity, SEVERITY.MAINTENANCE]),
+      description: `Planned maintenance: ${[...sites].join(', ')}.`,
+    };
+  });
 
   return {
     ...base,

@@ -332,6 +332,77 @@ describe('docusign (health.docusign.com components + incidents feeds)', () => {
       const r = parseDocusign(payload, opts({ incidents: one({ status: 'in_progress' }), now: at('2026-12-08T04:00:00Z') }));
       expect(r.severity).toBe(SEVERITY.MAJOR_OUTAGE);
     });
+
+    // THE PRODUCT A LIVE EVENT NAMES (2026-12-10). Rel 6319 named site NA.C,
+    // under Insight, but the card read Maintenance over "6 components · none
+    // listed as affected" with Insight Operational: the event's components were
+    // never read. A live planned event now marks the products its sites roll up
+    // to. Display only: the event already votes maintenance, and worst-of never
+    // lowers a product that reads worse.
+    describe('a live event marks the products it names', () => {
+      const insight = (r) => r.components.find((c) => c.name === 'Insight');
+
+      it('the live capture of 2026-12-10 05:50Z: Insight reads maintenance, naming the site; the rest stay operational', () => {
+        const r = parseDocusign(fixture('Docusign-components-2026-12-10'), opts({
+          incidents: fixture('Docusign-incidents-planned-2026-12-10'), now: at('2026-12-10T05:50:00Z'),
+        }));
+        expect(r.severity).toBe(SEVERITY.MAINTENANCE);
+        expect(r.incidentName).toBe('Insight (Seal) Release 8.6.0.2 on December 10, 2026 at 03:00 UTC (Rel 6319)');
+        expect(insight(r)).toEqual({ name: 'Insight', severity: SEVERITY.MAINTENANCE, description: 'Planned maintenance: NA.C.' });
+        expect(r.components.filter((c) => c.severity !== SEVERITY.OPERATIONAL).map((c) => c.name)).toEqual(['Insight']);
+        expect(r.warnings).toEqual([]);
+      });
+
+      it('the same capture after the window marks nothing', () => {
+        const r = parseDocusign(fixture('Docusign-components-2026-12-10'), opts({
+          incidents: fixture('Docusign-incidents-planned-2026-12-10'), now: at('2026-12-10T09:00:00Z'),
+        }));
+        expect(r.severity).toBe(SEVERITY.OPERATIONAL);
+        expect(r.components.every((c) => c.severity === SEVERITY.OPERATIONAL && c.description === undefined)).toBe(true);
+      });
+
+      it('never lowers a product that reads worse, and still names the site', () => {
+        const payload = structuredClone(fixture('Docusign-components'));
+        byName(payload, 'NA.C').status = 'service_disruption';
+        const r = parseDocusign(payload, opts({
+          incidents: one({ status: 'in_progress', components: [{ id: '45050065c783bd2c971638c9b713eb04', name: 'NA.C' }] }),
+          now: at('2026-12-08T04:00:00Z'),
+        }));
+        expect(r.severity).toBe(SEVERITY.MAJOR_OUTAGE);
+        expect(insight(r)).toEqual({ name: 'Insight', severity: SEVERITY.MAJOR_OUTAGE, description: 'Planned maintenance: NA.C.' });
+      });
+
+      it('names every site it touches under one product, once each', () => {
+        const r = parseDocusign(fixture('Docusign-components'), opts({
+          incidents: one({ status: 'in_progress', components: [
+            { id: '45050065c783bd2c971638c9b713eb04', name: 'NA.C' },
+            { id: 'fc5704ae014940760abb0462b275533a', name: 'NA.E' },
+            { id: '45050065c783bd2c971638c9b713eb04', name: 'NA.C' },
+          ] }),
+          now: at('2026-12-08T04:00:00Z'),
+        }));
+        expect(insight(r).description).toBe('Planned maintenance: NA.C, NA.E.');
+      });
+
+      it('a site id the tree does not hold marks nothing and adds no warning; the row is still maintenance', () => {
+        const r = parseDocusign(fixture('Docusign-components'), opts({
+          incidents: one({ status: 'in_progress', components: [{ id: 'no-such-site', name: 'NA.Z' }, 'junk', null] }),
+          now: at('2026-12-08T04:00:00Z'),
+        }));
+        expect(r.severity).toBe(SEVERITY.MAINTENANCE);
+        expect(r.components.every((c) => c.severity === SEVERITY.OPERATIONAL)).toBe(true);
+        expect(r.warnings).toEqual([]);
+      });
+
+      it('an event whose window cannot be read marks no product (the row is unknown, not maintenance)', () => {
+        const r = parseDocusign(fixture('Docusign-components'), opts({
+          incidents: one({ beginsAt: 'soon', components: [{ id: '45050065c783bd2c971638c9b713eb04', name: 'NA.C' }] }),
+          now: at('2026-12-08T04:00:00Z'),
+        }));
+        expect(r.severity).toBe(SEVERITY.UNKNOWN);
+        expect(insight(r).severity).toBe(SEVERITY.OPERATIONAL);
+      });
+    });
   });
 
   it('a missing or malformed incidents feed warns but lets the components decide', () => {

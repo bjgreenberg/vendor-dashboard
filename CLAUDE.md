@@ -130,7 +130,11 @@ a future non-Cloudflare deployment possible.
   is readable only as strict ISO-8601 with an offset and a real calendar
   instant (`Date.parse` reads "December 8" as 2001 and rolls Feb 31 into
   March). `type` marks an event planned only when `isPlanned`
-  is absent.
+  is absent. A live planned event also marks the displayed products its
+  `components[]` sites roll up to as maintenance, naming the sites
+  ("Planned maintenance: NA.C."), worst-of and display only (2026-12-10:
+  Rel 6319 named NA.C under Insight, and the card read Maintenance over
+  "none listed as affected"). A site id the tree does not hold marks nothing.
   Roll-up takes the union of `parentId` and `children[]` edges, memoised per
   node, with cycle detection on the recursion path (Copilot caught the
   visited-set version under-reporting shared children on PR #130).
