@@ -506,7 +506,7 @@ async function collectComposite(vendor, ctx) {
     severity,
     // The headline agrees with the badge: a row in maintenance read "Service
     // issue" (US Government, cloud.gov's CAPI brownout, 2026-12-10).
-    incidentName: !affected.length ? '' : severity === SEVERITY.MAINTENANCE ? 'Scheduled maintenance' : 'Service issue',
+    incidentName: !affected.length ? '' : severity === SEVERITY.MAINTENANCE ? 'Planned maintenance' : 'Service issue',
     description: affected.length
       ? `Affected: ${[...new Set(affected)].join(', ')}.`
       : `All ${components.length} monitored ${name} services report healthy.`,
