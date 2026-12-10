@@ -369,7 +369,18 @@ describe('docusign (health.docusign.com components + incidents feeds)', () => {
           now: at('2026-12-08T04:00:00Z'),
         }));
         expect(r.severity).toBe(SEVERITY.MAJOR_OUTAGE);
-        expect(insight(r)).toEqual({ name: 'Insight', severity: SEVERITY.MAJOR_OUTAGE, description: 'Planned maintenance: NA.C.' });
+        expect(insight(r)).toEqual({ name: 'Insight', severity: SEVERITY.MAJOR_OUTAGE, description: 'Also in planned maintenance: NA.C.' });
+      });
+
+      it('a site two products claim marks both (the union of edges)', () => {
+        const payload = structuredClone(fixture('Docusign-components'));
+        const rooms = byName(payload, 'Rooms');
+        rooms.children = [...(rooms.children ?? []), '45050065c783bd2c971638c9b713eb04'];
+        const r = parseDocusign(payload, opts({
+          incidents: one({ status: 'in_progress', components: [{ id: '45050065c783bd2c971638c9b713eb04', name: 'NA.C' }] }),
+          now: at('2026-12-08T04:00:00Z'),
+        }));
+        expect(r.components.filter((c) => c.severity === SEVERITY.MAINTENANCE).map((c) => c.name)).toEqual(['Insight', 'Rooms']);
       });
 
       it('names every site it touches under one product, once each', () => {

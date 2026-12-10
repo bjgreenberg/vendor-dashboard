@@ -344,10 +344,13 @@ export function parseDocusign(payload, options) {
   roots.forEach((root, n) => {
     const sites = plannedSites.get(root.id);
     if (!sites) return;
+    // A product that already reads worse keeps its own color, and the line says the
+    // maintenance comes on top of it, so planned work never reads as the outage's cause.
+    const worse = rank(components[n].severity) > rank(SEVERITY.MAINTENANCE);
     components[n] = {
       ...components[n],
       severity: worst([components[n].severity, SEVERITY.MAINTENANCE]),
-      description: `Planned maintenance: ${[...sites].join(', ')}.`,
+      description: `${worse ? 'Also in planned maintenance' : 'Planned maintenance'}: ${[...sites].join(', ')}.`,
     };
   });
 

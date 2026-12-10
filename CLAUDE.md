@@ -132,7 +132,8 @@ a future non-Cloudflare deployment possible.
   March). `type` marks an event planned only when `isPlanned`
   is absent. A live planned event also marks the displayed products its
   `components[]` sites roll up to as maintenance, naming the sites
-  ("Planned maintenance: NA.C."), worst-of and display only (2026-12-10:
+  ("Planned maintenance: NA.C."; "Also in planned maintenance: …" on a product
+  that already reads worse), worst-of and display only (2026-12-10:
   Rel 6319 named NA.C under Insight, and the card read Maintenance over
   "none listed as affected"). A site id the tree does not hold marks nothing.
   Roll-up takes the union of `parentId` and `children[]` edges, memoised per
