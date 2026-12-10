@@ -177,4 +177,19 @@ describe('US Government composite vendor (real config + recorded payloads)', () 
     expect(res.records[0].severity).toBe(SEVERITY.MAJOR_OUTAGE);
     expect(res.records[0].description).toMatch(/Social Security/);
   });
+
+  // 2026-12-10 (live capture, 05:50Z): cloud.gov's CAPI V2 brownout window
+  // put Login and API in maintenance. The row read Maintenance under the
+  // headline "Service issue", a word for trouble the badge does not show.
+  it('a row in maintenance is headed "Scheduled maintenance", not "Service issue"', async () => {
+    const routes = { ...ROUTES, 'cloudgov.statuspage.io': fixture('CloudGov-statuspage-maintenance-2026-12-10') };
+    const fetchMaint = async (url) => ({ ok: true, status: 200, text: async () => JSON.stringify(routes[new URL(url).hostname]) });
+    const res = await collect({ vendors: [usgov] }, { fetchFn: fetchMaint, now, retryDelayMs: 0 });
+    const r = res.records[0];
+    expect(r.severity).toBe(SEVERITY.MAINTENANCE);
+    expect(r.incidentName).toBe('Scheduled maintenance');
+    expect(r.description).toBe('Affected: cloud.gov.');
+    expect(r.components.filter((c) => c.severity !== SEVERITY.OPERATIONAL).map((c) => c.name))
+      .toEqual(['cloud.gov · Login', 'cloud.gov · API']);
+  });
 });
