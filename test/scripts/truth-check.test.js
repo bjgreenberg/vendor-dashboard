@@ -135,6 +135,20 @@ describe('secondOpinion — the other covered platforms', () => {
     expect(o.verdict).toBe('trouble');
     expect(o.evidence.join(' ')).toContain(gov.sources[1].group);
   });
+  it('composite: a source that cannot be read is named even when a sibling reports trouble (ai-review 37269c9a)', () => {
+    // Trouble outranks unreadable for the VERDICT (a false green must still be
+    // caught), but the dark source must stay visible: the unreadable-feed alert
+    // counts it, or the alert closes while SSA still times out.
+    const gov = vendorNamed('US Government');
+    const own = ['LoginGov-statuspage.json', 'SSA-statuspage.json', 'CloudGov-statuspage.json', 'VAAPIs-statuspage.json'];
+    const bodies = Object.fromEntries(gov.sources.map((s, i) => [s.url, fixture(own[i])]));
+    expect(secondOpinion(gov, bodies).unreadableEvidence).toEqual([]);
+    bodies[gov.sources[0].url] = fixture('Anthropic-outage.json'); // Login.gov reports an incident
+    bodies[gov.sources[1].url] = { error: 'timeout after 20000 ms' }; // SSA still times out
+    const o = secondOpinion(gov, bodies);
+    expect(o.verdict).toBe('trouble');
+    expect(o.unreadableEvidence).toEqual([`US Government/${gov.sources[1].group}: timeout after 20000 ms`]);
+  });
   it('an uncovered vendor says so and never guesses', () => {
     const o = secondOpinion({ name: 'x', type: 'never-heard-of-it', url: 'https://x' }, {});
     expect(o).toMatchObject({ covered: false, verdict: 'uncovered' });
@@ -169,6 +183,26 @@ describe('compare — the board against the second opinions', () => {
     // The hourly log named Discord unreadable 313 times by 11/16 and never once said why.
     const r = compare([rec('A', 'operational')], new Map([op('A', 'unreadable')]));
     expect(r.unreadableDetail).toEqual([{ vendor: 'A', evidence: ['A: evidence'], urls: [] }]);
+  });
+  it('a vendor read only in part is listed apart: still compared, never counted unreadable (ai-review 37269c9a)', () => {
+    const partOp = (vendor, verdict) => [vendor, { covered: true, verdict, evidence: [`${vendor}: evidence`], urls: ['https://x'], unreadableEvidence: [`${vendor}/SSA: timeout`] }];
+    const r = compare(
+      [rec('A', 'operational'), rec('B', 'degraded'), rec('C', 'unknown'), rec('D', 'operational')],
+      new Map([partOp('A', 'trouble'), partOp('B', 'trouble'), partOp('C', 'trouble'), op('D', 'unreadable')]),
+    );
+    expect(r.falseGreen.map((x) => x.vendor)).toEqual(['A']); // the false green is still caught
+    expect(r.agreed).toBe(1); // B
+    expect(r.unreadable).toEqual(['D']); // the stamp's count is unchanged
+    expect(r.partlyUnreadable).toEqual([
+      { vendor: 'A', evidence: ['A/SSA: timeout'], urls: ['https://x'] },
+      { vendor: 'B', evidence: ['B/SSA: timeout'], urls: ['https://x'] },
+      { vendor: 'C', evidence: ['C/SSA: timeout'], urls: ['https://x'] }, // an unknown row is the watchdog's, but the dark feed is still counted
+    ]);
+    expect(r.falseGreen.length + r.unreadable.length + r.agreed + 1 /* C: unknown */).toBe(r.covered);
+  });
+  it('an opinion with no unreadable part is never listed as partly unreadable', () => {
+    const r = compare([rec('A', 'operational'), rec('B', 'operational')], new Map([op('A', 'trouble'), op('B', 'unreadable')]));
+    expect(r.partlyUnreadable).toEqual([]);
   });
   it('a vendor on the board with no opinion at all is uncovered — and named', () => {
     const r = compare([rec('A', 'operational')], new Map());

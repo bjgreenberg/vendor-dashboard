@@ -117,8 +117,13 @@ export function probeUrlsFor(vendor) {
 /**
  * @param {string[]} evidence
  * @param {'fine'|'trouble'|'unreadable'} verdict
+ * @param {string[]} [unreadableEvidence] why each source that could not be read
+ *   failed, for a vendor read from more than one feed. Trouble outranks
+ *   unreadable in the verdict (a false green must still be caught), so this is
+ *   how a dark source stays visible to the unreadable-feed alert (ai-review
+ *   37269c9a: the alert closed while SSA still timed out).
  */
-const opinion = (verdict, evidence, urls) => ({ covered: true, verdict, evidence, urls });
+const opinion = (verdict, evidence, urls, unreadableEvidence = []) => ({ covered: true, verdict, evidence, urls, unreadableEvidence });
 
 /** @param {any} body */
 const isError = (body) => body == null || typeof body !== 'object' || 'error' in body;
@@ -195,12 +200,13 @@ export function secondOpinion(vendor, bodies, now = Date.now()) {
         return s.type === 'statuspage' ? statuspageVerdict(bodies?.[s.url], s.scope, label) : SOURCE_READERS[s.type](bodies?.[s.url], label);
       });
       const evidence = results.flatMap((r) => r.evidence);
+      const unreadableEvidence = results.filter((r) => r.verdict === 'unreadable').flatMap((r) => r.evidence);
       const worst = results.some((r) => r.verdict === 'trouble')
         ? 'trouble'
-        : results.some((r) => r.verdict === 'unreadable')
+        : unreadableEvidence.length
           ? 'unreadable'
           : 'fine';
-      return opinion(worst, evidence, urls);
+      return opinion(worst, evidence, urls, unreadableEvidence);
     }
     case 'instatus': {
       const status = body?.page?.status;
@@ -245,7 +251,7 @@ export function secondOpinion(vendor, bodies, now = Date.now()) {
     case 'zscaler': {
       const labels = Array.isArray(vendor.clouds) && vendor.clouds.length ? vendor.clouds.map((c) => c.label) : [vendor.name];
       const r = worstOf(urls.map((u, i) => zscalerCloudVerdict(bodies?.[u], `${vendor.name}/${labels[i] ?? u}`)));
-      return opinion(r.verdict, r.evidence, urls);
+      return opinion(r.verdict, r.evidence, urls, r.unreadableEvidence);
     }
     case 'ibm-cloud':
     case 'metastatus':
@@ -281,6 +287,7 @@ export function compare(records, opinions) {
   const overCautious = [];
   const unreadable = [];
   const unreadableDetail = [];
+  const partlyUnreadable = [];
   const uncovered = [];
   let covered = 0;
   let agreed = 0;
@@ -298,6 +305,12 @@ export function compare(records, opinions) {
       unreadableDetail.push({ vendor: r.vendor, evidence: o.evidence, urls: o.urls });
       continue;
     }
+    // Read in part: the verdict stands and is compared below, but a source
+    // could not be read, so the unreadable-feed alert must still count it.
+    // Never in `unreadable`: that list skips the comparison and is the stamp's count.
+    if (o.unreadableEvidence?.length) {
+      partlyUnreadable.push({ vendor: r.vendor, evidence: o.unreadableEvidence, urls: o.urls });
+    }
     if (r.severity === 'unknown') continue;
     if (r.severity === 'operational' && o.verdict === 'trouble') {
       falseGreen.push({ vendor: r.vendor, rendered: r.severity, evidence: o.evidence, urls: o.urls });
@@ -307,5 +320,5 @@ export function compare(records, opinions) {
       agreed += 1;
     }
   }
-  return { falseGreen, overCautious, unreadable, unreadableDetail, uncovered, covered, total: records.length, agreed };
+  return { falseGreen, overCautious, unreadable, unreadableDetail, partlyUnreadable, uncovered, covered, total: records.length, agreed };
 }

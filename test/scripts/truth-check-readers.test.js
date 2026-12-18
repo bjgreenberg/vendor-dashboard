@@ -299,6 +299,13 @@ describe('Zscaler — every cloud, by the legend’s visible flag', () => {
     expect(o.verdict).toBe('trouble');
     expect(o.evidence.join(' ')).toMatch(new RegExp(zs.clouds[3].label));
   });
+  it('one cloud unreadable while another is impacting: trouble, and the dark cloud is named (ai-review 37269c9a)', () => {
+    const o = judge(zs, (i) => (i === 0 ? { error: 'HTTP 502' } : i === 3 ? impacting : quiet));
+    expect(o.verdict).toBe('trouble');
+    expect(o.unreadableEvidence).toHaveLength(1);
+    expect(o.unreadableEvidence[0]).toMatch(new RegExp(`^Zscaler/${zs.clouds[0].label}: `));
+    expect(judge(zs, quiet).unreadableEvidence).toEqual([]);
+  });
   it('one cloud unreadable and none impacting: unreadable, never fine', () => {
     expect(judge(zs, (i) => (i === 0 ? { error: 'HTTP 502' } : quiet)).verdict).toBe('unreadable');
   });

@@ -377,7 +377,10 @@ export function zscalerCloudVerdict(body, label) {
  */
 export function worstOf(parts) {
   const evidence = parts.flatMap((p) => p.evidence);
-  if (parts.some((p) => p.verdict === 'trouble')) return r('trouble', evidence);
-  if (parts.some((p) => p.verdict === 'unreadable')) return r('unreadable', evidence);
-  return r('fine', evidence);
+  // Trouble outranks unreadable in the verdict; the parts that could not be
+  // read are kept apart so the unreadable-feed alert still sees them.
+  const unreadableEvidence = parts.filter((p) => p.verdict === 'unreadable').flatMap((p) => p.evidence);
+  if (parts.some((p) => p.verdict === 'trouble')) return { ...r('trouble', evidence), unreadableEvidence };
+  if (unreadableEvidence.length) return { ...r('unreadable', evidence), unreadableEvidence };
+  return { ...r('fine', evidence), unreadableEvidence };
 }
