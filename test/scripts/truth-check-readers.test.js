@@ -106,6 +106,14 @@ describe('Concur — every data centre’s Current Status', () => {
     expect(o.unreadableEvidence).toEqual(['Concur/eu2: HTTP 503']);
     expect(judge(concur, doc).unreadableEvidence).toEqual([]);
   });
+  it('a data centre that answers with no Current Status in it is dark too, not read (Codex on #237)', () => {
+    // 200 and empty is the failure nobody notices: {"data":{}} holds no reading.
+    for (const empty of [{ data: {} }, { data: { Expense: { Service: 'Expense' } } }]) {
+      const o = judge(concur, (i) => (i === 1 ? empty : doc));
+      expect(o.verdict).toBe('fine');
+      expect(o.unreadableEvidence).toEqual(['Concur/eu2: no service carried a Current Status']);
+    }
+  });
 });
 
 describe('Discord — Statuspage through the voice-region lens', () => {

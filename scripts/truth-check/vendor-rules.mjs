@@ -130,8 +130,14 @@ export function concurVerdict(bodies, label, urls = []) {
       return `data center ${i + 1}`;
     }
   };
+  // A document that answers and holds no Current Status is dark too (Codex on
+  // #237): `{"data":{}}` is the failure nobody notices.
+  const carriesStatus = (b) => Object.values(b.data).some((entry) => entry?.['Current Status']?.status !== undefined);
   const unreadableEvidence = bodies
-    .map((b, i) => (docs.includes(b) ? null : `${label}/${centre(i)}: ${b?.error ?? 'no data object'}`))
+    .map((b, i) => {
+      if (!docs.includes(b)) return `${label}/${centre(i)}: ${b?.error ?? 'no data object'}`;
+      return carriesStatus(b) ? null : `${label}/${centre(i)}: no service carried a Current Status`;
+    })
     .filter((e) => e !== null);
   if (docs.length === 0) return unreadable(label, 'no status_history document readable');
   const bad = [];
