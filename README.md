@@ -12,7 +12,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13942/badge)](https://www.bestpractices.dev/projects/13942)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org/en/v1.0.0/)
 
-Last updated: 2026-12-08 10:25 AM CST
+Last updated: 2026-12-18 09:20 AM CST
 
 Monitors the live operational status of a configurable set of SaaS and cloud
 services by polling each vendor's own public status endpoint, and serves a
@@ -774,6 +774,16 @@ streak is kept in `~/.local/state/vendor-dashboard-truth-check/unreadable-streak
 so the GitHub backstop, which has no state between runs, leaves this alert to
 hume. The hourly log now gives each unreadable vendor's reason
 (`unreadable — <vendor>: <why>`), not just its name.
+A vendor read from more than one feed counts toward the streak when ANY
+of its feeds can't be read, even when another feed reports trouble or the
+rest read fine: a composite's source (US Government), a Zscaler cloud, a
+Concur data center, or Docusign's incidents feed. The verdict is unchanged
+(trouble still wins, so a false green is still caught; Concur and Docusign
+still judge from what they read), and so is the board's unreadable count; the
+dark feed is listed apart as `partlyUnreadable` (log line
+`partly unreadable — <vendor>: <why>`). Before this, a sibling's incident or
+one feed coming back reset the streak and closed the alert while another feed
+was still dark (ai-review finding 37269c9a, and the review of #237).
 
 hume's runner is fail-closed in every direction its tests pin
 (`test/scripts/truth-check-sh.test.js`, stub tools, no network): a completed

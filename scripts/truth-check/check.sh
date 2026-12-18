@@ -148,6 +148,11 @@ fi
 # under set -e it still fails the job, so health-monitor hears of it
 # (HUME-MC on #197). Feed text goes into the issue as code spans, so an
 # @handle inside an error message never pings anyone.
+# A vendor counts when ANY of its feeds could not be read: `unreadable` (the
+# verdict itself) plus `partlyUnreadable` (a source dark beside a sibling in
+# trouble, which outranks it in the verdict). Counting the verdict alone reset
+# the streak and closed the alert while the feed was still dark (ai-review
+# 37269c9a, Codex 2026-11-17). Neither list changes the stamp above.
 UNREADABLE_ALERT_RUNS="${UNREADABLE_ALERT_RUNS:-3}"
 if [ -z "${TRUTH_CHECK_STATE_DIR:-}" ]; then
   echo "no TRUTH_CHECK_STATE_DIR: unreadable-feed alerts are left to the hume runner"
@@ -155,14 +160,19 @@ elif ! jq -e '.unreadable | type == "array"' report.json >/dev/null; then
   # a report with no unreadable list would reset every streak and "close on
   # recovery" every open alert: a false recovery (HUME-MC on #197)
   echo "report has no unreadable list: unreadable-feed alerts skipped this run"
+elif ! jq -e '.partlyUnreadable | type == "array"' report.json >/dev/null; then
+  # the same false recovery for a vendor read only in part (ai-review 37269c9a)
+  echo "report has no partlyUnreadable list: unreadable-feed alerts skipped this run"
 else
   mkdir -p "$TRUTH_CHECK_STATE_DIR"
   streaks="$TRUTH_CHECK_STATE_DIR/unreadable-streaks.json"
   [ -s "$streaks" ] || echo '{}' > "$streaks"
-  # this run's unreadable vendors add one; every other vendor drops out (reset)
+  # this run's vendors with a feed it could not read add one; every other
+  # vendor drops out (reset)
   jq --slurpfile r report.json '
     . as $old
-    | ($r[0].unreadable // []) | map({key: ., value: (($old[.] // 0) + 1)}) | from_entries
+    | ($r[0].unreadable + [$r[0].partlyUnreadable[].vendor]) | unique
+    | map({key: ., value: (($old[.] // 0) + 1)}) | from_entries
   ' "$streaks" > "$streaks.new"
   mv "$streaks.new" "$streaks"
   jq -r 'to_entries[] | "unreadable streak: \(.key) \(.value)"' "$streaks"
@@ -178,11 +188,11 @@ else
     fi
     runs=$(jq -r --arg v "$vendor" '.[$v]' "$streaks")
     {
-      echo "The truth check could not read **$vendor**'s own status feed in the last $runs runs in a row (latest $(jq -r '.checkedAt' report.json)), so the board's row for it is not being double-checked."
+      echo "The truth check could not read **$vendor**'s own status feed, or one of its feeds, in the last $runs runs in a row (latest $(jq -r '.checkedAt' report.json)), so the board's row for it is not being fully double-checked."
       echo
       echo "Why, from the latest run:"
       echo
-      jq -r --arg v "$vendor" '(.unreadableDetail // [])[] | select(.vendor == $v) | (.evidence[] | "- `" + gsub("`"; "\u0027") | gsub("\\s+"; " ") + "`"), (.urls[] | "- source: `" + gsub("`"; "\u0027") | gsub("\\s+"; " ") + "`")' report.json
+      jq -r --arg v "$vendor" '((.unreadableDetail // []) + .partlyUnreadable)[] | select(.vendor == $v) | (.evidence[] | "- `" + gsub("`"; "\u0027") | gsub("\\s+"; " ") + "`"), (.urls[] | "- source: `" + gsub("`"; "\u0027") | gsub("\\s+"; " ") + "`")' report.json
       echo
       echo "_Filed automatically by the truth check after $UNREADABLE_ALERT_RUNS unreadable runs in a row. It will comment and close this issue when the feed reads again._"
     } > unreadable-body.md
@@ -193,7 +203,8 @@ else
   printf '%s\n' "$open_alerts" | while IFS=$'\t' read -r number title; do
     [ -n "$number" ] || continue
     vendor=${title#truth-check unreadable: }
-    # Close only on a READ: on the board, covered, and not unreadable. A vendor
+    # Close only on a READ: on the board, covered, and no feed of it unreadable
+    # (a dark source beside a sibling in trouble keeps its streak). A vendor
     # gone from config AND board closes as "no longer monitored"; one that is
     # uncovered, off the board or still unreadable stays open (Codex on #197).
     if jq -e --arg v "$vendor" 'has($v)' "$streaks" >/dev/null; then

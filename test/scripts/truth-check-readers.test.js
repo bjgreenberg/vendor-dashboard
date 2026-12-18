@@ -96,6 +96,24 @@ describe('Concur — every data centre’s Current Status', () => {
     expect(o.verdict).toBe('fine');
     expect(o.evidence[0]).toMatch(/1 data center\(s\) unreadable/);
   });
+  it('a dark data centre is named for the unreadable-feed alert, even when the verdict stands (review of #237)', () => {
+    // Without it an alert opened while every data centre was dark closed as
+    // soon as one answered, with eu2 still dark (the class of ai-review 37269c9a).
+    const bad = structuredClone(doc);
+    bad.data.Expense['Current Status'].status = 'degraded';
+    const o = judge(concur, (i) => (i === 1 ? { error: 'HTTP 503' } : i === 2 ? bad : doc));
+    expect(o.verdict).toBe('trouble');
+    expect(o.unreadableEvidence).toEqual(['Concur/eu2: HTTP 503']);
+    expect(judge(concur, doc).unreadableEvidence).toEqual([]);
+  });
+  it('a data centre that answers with no Current Status in it is dark too, not read (Codex on #237)', () => {
+    // 200 and empty is the failure nobody notices: {"data":{}} holds no reading.
+    for (const empty of [{ data: {} }, { data: { Expense: { Service: 'Expense' } } }]) {
+      const o = judge(concur, (i) => (i === 1 ? empty : doc));
+      expect(o.verdict).toBe('fine');
+      expect(o.unreadableEvidence).toEqual(['Concur/eu2: no service carried a Current Status']);
+    }
+  });
 });
 
 describe('Discord — Statuspage through the voice-region lens', () => {
@@ -125,6 +143,14 @@ describe('Docusign — components and open incidents', () => {
     const bad = structuredClone(comps);
     bad.components[0].status = 'performance_degradation';
     expect(judge(ds, (i) => (i === 0 ? bad : incidents)).verdict).toBe('trouble');
+  });
+  it('a dark incidents feed is named for the unreadable-feed alert; the components still decide the verdict (review of #237)', () => {
+    // incidents.json carries an ACTIVE incident's vote, so while it is dark the
+    // row is only half checked: an alert must not close as "read again".
+    const o = judge(ds, (i) => (i === 0 ? comps : { error: 'HTTP 503' }));
+    expect(o.verdict).toBe('fine');
+    expect(o.unreadableEvidence).toEqual(['Docusign: incidents feed unreadable (HTTP 503)']);
+    expect(judge(ds, (i) => (i === 0 ? comps : incidents)).unreadableEvidence).toEqual([]);
   });
   it('an unresolved incident with impact: trouble', () => {
     const open = { incidents: [{ title: 'x', status: 'investigating', impact: 'service_disruption' }] };
@@ -298,6 +324,13 @@ describe('Zscaler — every cloud, by the legend’s visible flag', () => {
     const o = judge(zs, (i) => (i === 3 ? impacting : quiet));
     expect(o.verdict).toBe('trouble');
     expect(o.evidence.join(' ')).toMatch(new RegExp(zs.clouds[3].label));
+  });
+  it('one cloud unreadable while another is impacting: trouble, and the dark cloud is named (ai-review 37269c9a)', () => {
+    const o = judge(zs, (i) => (i === 0 ? { error: 'HTTP 502' } : i === 3 ? impacting : quiet));
+    expect(o.verdict).toBe('trouble');
+    expect(o.unreadableEvidence).toHaveLength(1);
+    expect(o.unreadableEvidence[0]).toMatch(new RegExp(`^Zscaler/${zs.clouds[0].label}: `));
+    expect(judge(zs, quiet).unreadableEvidence).toEqual([]);
   });
   it('one cloud unreadable and none impacting: unreadable, never fine', () => {
     expect(judge(zs, (i) => (i === 0 ? { error: 'HTTP 502' } : quiet)).verdict).toBe('unreadable');

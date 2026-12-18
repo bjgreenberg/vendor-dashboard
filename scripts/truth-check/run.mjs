@@ -97,6 +97,7 @@ const report = {
   overCautious: result.overCautious,
   unreadable: result.unreadable,
   unreadableDetail: result.unreadableDetail,
+  partlyUnreadable: result.partlyUnreadable,
   uncovered,
   notOnBoard,
 };
@@ -113,6 +114,8 @@ for (const o of report.overCautious) lines.push(`over-cautious — ${o.vendor}: 
 if (report.unreadable.length) lines.push(`unreadable: ${report.unreadable.join(', ')}`);
 // why, per vendor (#340): the name alone could not be root-caused
 for (const u of report.unreadableDetail) lines.push(`unreadable — ${u.vendor}: ${u.evidence.join(' | ')}`);
+// a source that could not be read beside one in trouble: the verdict stands, the dark feed is named (ai-review 37269c9a)
+for (const u of report.partlyUnreadable) lines.push(`partly unreadable — ${u.vendor}: ${u.evidence.join(' | ')}`);
 if (uncovered.length) lines.push(`uncovered (no rule for the platform): ${uncovered.join(', ')}`);
 if (notOnBoard.length) lines.push(`in config but not on the board: ${notOnBoard.join(', ')}`);
 console.log(lines.join('\n'));

@@ -23,6 +23,7 @@ const REPORT_CLEAN = {
   agreed: 3,
   falseGreen: [],
   unreadable: [],
+  partlyUnreadable: [],
   uncovered: ['Zscaler'],
 };
 const REPORT_FALSE_GREEN = {
@@ -44,9 +45,9 @@ function stub(name, body) {
   chmodSync(p, 0o755);
 }
 
-function stubs({ report = REPORT_CLEAN, openIssue = '', openUnreadable = '' } = {}) {
+function stubs({ report = REPORT_CLEAN, openIssue = '', openUnreadable = '', status = STATUS } = {}) {
   writeFileSync(join(dir, 'report.fixture.json'), JSON.stringify(report));
-  writeFileSync(join(dir, 'status.fixture.json'), JSON.stringify(STATUS));
+  writeFileSync(join(dir, 'status.fixture.json'), JSON.stringify(status));
   // curl: GET /api/status → the fixture; POST /api/truth-check → record the
   // stamp body and answer 204 the way the Worker does.
   stub(
@@ -257,6 +258,53 @@ describe('check.sh — an alert when a vendor stays unreadable (#340, Brian 2026
     run(CHECK, { TRUTH_CHECK_TOKEN: 't', TRUTH_CHECK_STATE_DIR: state });
     expect(calls()).toMatch(/issue comment 90 .*Read again/);
     expect(calls()).toMatch(/issue close 90/);
+  });
+
+  // ai-review 37269c9a (Codex, 2026-11-17): a composite's trouble outranks its
+  // unreadable source in the verdict, so the dark source must reach the streak
+  // through partlyUnreadable, or the alert closes while the feed is still dark.
+  const GOV_STATUS = { ...STATUS, records: [...STATUS.records, { vendor: 'US Government', severity: 'degraded' }] };
+  const GOV_PART = {
+    ...REPORT_CLEAN,
+    partlyUnreadable: [{ vendor: 'US Government', evidence: ['US Government/SSA: timeout after 20000 ms'], urls: ['https://ssa.test/api/v2/summary.json'] }],
+  };
+
+  it('a source still unreadable keeps its alert open while a sibling reports trouble (ai-review 37269c9a)', () => {
+    stubs({ report: GOV_PART, status: GOV_STATUS, openUnreadable: '90\ttruth-check unreadable: US Government' });
+    writeFileSync(join(state, 'unreadable-streaks.json'), JSON.stringify({ 'US Government': 5 }));
+    const r = run(CHECK, { TRUTH_CHECK_TOKEN: 't', TRUTH_CHECK_STATE_DIR: state });
+    expect(r.code, r.err).toBe(0);
+    expect(calls()).not.toMatch(/issue close 90/);
+    expect(calls()).not.toMatch(/Read again/);
+    expect(JSON.parse(readFileSync(join(state, 'unreadable-streaks.json'), 'utf8'))).toEqual({ 'US Government': 6 });
+    expect(JSON.parse(readFileSync(join(dir, 'stamp.posted.json'), 'utf8')).unreadable).toBe(0); // the board's count is unchanged
+  });
+
+  it('a source unreadable for three runs files the alert with its reason, even beside trouble (ai-review 37269c9a)', () => {
+    stubs({ report: GOV_PART, status: GOV_STATUS });
+    for (let n = 0; n < 3; n += 1) expect(run(CHECK, { TRUTH_CHECK_TOKEN: 't', TRUTH_CHECK_STATE_DIR: state }).code).toBe(0);
+    expect(calls()).toMatch(/issue create .*--title truth-check unreadable: US Government/);
+    expect(readFileSync(join(work, 'unreadable-body.md'), 'utf8')).toMatch(/US Government\/SSA: timeout after 20000 ms/);
+  });
+
+  it('once that source reads again, the alert closes as before (ai-review 37269c9a)', () => {
+    stubs({ report: REPORT_CLEAN, status: GOV_STATUS, openUnreadable: '90\ttruth-check unreadable: US Government' });
+    writeFileSync(join(state, 'unreadable-streaks.json'), JSON.stringify({ 'US Government': 6 }));
+    const r = run(CHECK, { TRUTH_CHECK_TOKEN: 't', TRUTH_CHECK_STATE_DIR: state });
+    expect(r.code, r.err).toBe(0);
+    expect(calls()).toMatch(/issue comment 90 .*Read again/);
+    expect(calls()).toMatch(/issue close 90/);
+  });
+
+  it('a report with no partlyUnreadable list skips the alerts: no reset, no false "read again" (ai-review 37269c9a)', () => {
+    const { partlyUnreadable: _p, ...noList } = REPORT_CLEAN;
+    stubs({ report: noList, status: GOV_STATUS, openUnreadable: '90\ttruth-check unreadable: US Government' });
+    writeFileSync(join(state, 'unreadable-streaks.json'), JSON.stringify({ 'US Government': 5 }));
+    const r = run(CHECK, { TRUTH_CHECK_TOKEN: 't', TRUTH_CHECK_STATE_DIR: state });
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toMatch(/no partlyUnreadable list: unreadable-feed alerts skipped/);
+    expect(calls()).not.toMatch(/issue close 90/);
+    expect(JSON.parse(readFileSync(join(state, 'unreadable-streaks.json'), 'utf8'))).toEqual({ 'US Government': 5 });
   });
 
   it('a report with no unreadable list skips the alerts: no reset, no false "read again" (HUME-MC on #197)', () => {

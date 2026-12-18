@@ -119,8 +119,26 @@ export function awsVerdict(body, label, regionPrefixes) {
 const CONCUR_FINE = /^(normal|operational|available)$/i;
 
 /** Concur status_history, one document per data centre: every service's Current Status. */
-export function concurVerdict(bodies, label) {
+export function concurVerdict(bodies, label, urls = []) {
   const docs = bodies.filter((b) => !failed(b) && b.data && typeof b.data === 'object');
+  // A dark data centre leaves the verdict to the others but is named apart, so
+  // the unreadable-feed alert still counts it (the class of ai-review 37269c9a).
+  const centre = (i) => {
+    try {
+      return new URL(urls[i]).searchParams.get('data_center') ?? `data center ${i + 1}`;
+    } catch {
+      return `data center ${i + 1}`;
+    }
+  };
+  // A document that answers and holds no Current Status is dark too (Codex on
+  // #237): `{"data":{}}` is the failure nobody notices.
+  const carriesStatus = (b) => Object.values(b.data).some((entry) => entry?.['Current Status']?.status !== undefined);
+  const unreadableEvidence = bodies
+    .map((b, i) => {
+      if (!docs.includes(b)) return `${label}/${centre(i)}: ${b?.error ?? 'no data object'}`;
+      return carriesStatus(b) ? null : `${label}/${centre(i)}: no service carried a Current Status`;
+    })
+    .filter((e) => e !== null);
   if (docs.length === 0) return unreadable(label, 'no status_history document readable');
   const bad = [];
   let seen = 0;
@@ -135,9 +153,12 @@ export function concurVerdict(bodies, label) {
   if (seen === 0) return unreadable(label, 'no service carried a Current Status');
   const missing = bodies.length - docs.length;
   const note = missing ? `; ${missing} data center(s) unreadable` : '';
-  return bad.length
-    ? r('trouble', [`${label}: ${bad.length} service status(es) not normal: ${bad.slice(0, 6).join(', ')}${note}`])
-    : r('fine', [`${label}: ${seen} service statuses across ${docs.length} data center(s), all normal${note}`]);
+  return {
+    ...(bad.length
+      ? r('trouble', [`${label}: ${bad.length} service status(es) not normal: ${bad.slice(0, 6).join(', ')}${note}`])
+      : r('fine', [`${label}: ${seen} service statuses across ${docs.length} data center(s), all normal${note}`])),
+    unreadableEvidence,
+  };
 }
 
 /* --------------------------- Discord's region lens ------------------------- */
@@ -204,7 +225,10 @@ export function docusignVerdict(components, incidents, label, now = Date.now()) 
   const evidence = `${label}: ${badComponents.length} of ${components.components.length} components not available` +
     (badComponents.length ? ` (${badComponents.slice(0, 5).map((c) => `${brief(c.name, 30)}=${c.status}`).join(', ')})` : '') +
     (list ? `; ${openIncidents.length} open incident(s)${openIncidents.length ? `: ${openIncidents.slice(0, 3).map((i) => brief(i.title, 60)).join('; ')}` : ''}` : '; incidents feed unreadable');
-  return r(badComponents.length || openIncidents.length ? 'trouble' : 'fine', [evidence]);
+  // A dark incidents feed (an ACTIVE incident votes) is named apart for the
+  // unreadable-feed alert; the components still decide the verdict.
+  const unreadableEvidence = list ? [] : [`${label}: incidents feed unreadable (${incidents?.error ?? 'no incidents array'})`];
+  return { ...r(badComponents.length || openIncidents.length ? 'trouble' : 'fine', [evidence]), unreadableEvidence };
 }
 
 /* ---------------------------------- IBM Cloud ------------------------------ */
@@ -377,7 +401,10 @@ export function zscalerCloudVerdict(body, label) {
  */
 export function worstOf(parts) {
   const evidence = parts.flatMap((p) => p.evidence);
-  if (parts.some((p) => p.verdict === 'trouble')) return r('trouble', evidence);
-  if (parts.some((p) => p.verdict === 'unreadable')) return r('unreadable', evidence);
-  return r('fine', evidence);
+  // Trouble outranks unreadable in the verdict; the parts that could not be
+  // read are kept apart so the unreadable-feed alert still sees them.
+  const unreadableEvidence = parts.filter((p) => p.verdict === 'unreadable').flatMap((p) => p.evidence);
+  if (parts.some((p) => p.verdict === 'trouble')) return { ...r('trouble', evidence), unreadableEvidence };
+  if (unreadableEvidence.length) return { ...r('unreadable', evidence), unreadableEvidence };
+  return { ...r('fine', evidence), unreadableEvidence };
 }
