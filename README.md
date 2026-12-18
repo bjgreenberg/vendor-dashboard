@@ -774,14 +774,16 @@ streak is kept in `~/.local/state/vendor-dashboard-truth-check/unreadable-streak
 so the GitHub backstop, which has no state between runs, leaves this alert to
 hume. The hourly log now gives each unreadable vendor's reason
 (`unreadable — <vendor>: <why>`), not just its name.
-A vendor read from several feeds (a composite such as US Government, or
-Zscaler's clouds) counts toward the streak when ANY of its feeds can't be
-read, even when another feed reports trouble. Trouble still decides the
-verdict, so a false green is still caught, and the board's unreadable count
-is unchanged; the dark feed is listed apart as `partlyUnreadable` (log line
-`partly unreadable — <vendor>: <why>`). Before this, a sibling's incident
-reset the streak and closed the alert while the feed was still dark
-(ai-review finding 37269c9a).
+A vendor read from more than one feed counts toward the streak when ANY
+of its feeds can't be read, even when another feed reports trouble or the
+rest read fine: a composite's source (US Government), a Zscaler cloud, a
+Concur data center, or Docusign's incidents feed. The verdict is unchanged
+(trouble still wins, so a false green is still caught; Concur and Docusign
+still judge from what they read), and so is the board's unreadable count; the
+dark feed is listed apart as `partlyUnreadable` (log line
+`partly unreadable — <vendor>: <why>`). Before this, a sibling's incident or
+one feed coming back reset the streak and closed the alert while another feed
+was still dark (ai-review finding 37269c9a, and the review of #237).
 
 hume's runner is fail-closed in every direction its tests pin
 (`test/scripts/truth-check-sh.test.js`, stub tools, no network): a completed

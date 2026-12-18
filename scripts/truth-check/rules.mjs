@@ -241,12 +241,12 @@ export function secondOpinion(vendor, bodies, now = Date.now()) {
       return opinion(r.verdict, r.evidence, urls);
     }
     case 'concur-status': {
-      const r = concurVerdict(urls.map((u) => bodies?.[u]), vendor.name);
-      return opinion(r.verdict, r.evidence, urls);
+      const r = concurVerdict(urls.map((u) => bodies?.[u]), vendor.name, urls);
+      return opinion(r.verdict, r.evidence, urls, r.unreadableEvidence);
     }
     case 'docusign': {
       const r = docusignVerdict(body, bodies?.[urls[1]], vendor.name, now);
-      return opinion(r.verdict, r.evidence, urls);
+      return opinion(r.verdict, r.evidence, urls, r.unreadableEvidence);
     }
     case 'zscaler': {
       const labels = Array.isArray(vendor.clouds) && vendor.clouds.length ? vendor.clouds.map((c) => c.label) : [vendor.name];

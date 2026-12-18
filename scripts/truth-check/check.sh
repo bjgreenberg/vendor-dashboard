@@ -188,7 +188,7 @@ else
     fi
     runs=$(jq -r --arg v "$vendor" '.[$v]' "$streaks")
     {
-      echo "The truth check could not read **$vendor**'s own status feed in the last $runs runs in a row (latest $(jq -r '.checkedAt' report.json)), so the board's row for it is not being double-checked."
+      echo "The truth check could not read **$vendor**'s own status feed, or one of its feeds, in the last $runs runs in a row (latest $(jq -r '.checkedAt' report.json)), so the board's row for it is not being fully double-checked."
       echo
       echo "Why, from the latest run:"
       echo
