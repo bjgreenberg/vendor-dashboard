@@ -41,7 +41,7 @@
     "globals": "^17.15.0",
     "jsdom": "^31.0.1",
     "vitest": "^4.1.12",
-    "wrangler": "4.170.0"
+    "wrangler": "4.171.1"
   },
   "overrides": {
     "jsdom": {
