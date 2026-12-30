@@ -49,7 +49,10 @@ a future non-Cloudflare deployment possible.
   shared status page (SendGrid lives on Twilio's since status.sendgrid.com was
   decommissioned, 2026-08-12) must not display the host page's unrelated
   incidents. An incident naming no components is kept: context informs, never
-  votes, and unattributable context could be real.
+  votes, and unattributable context could be real. A green row whose shown
+  incident has `impact: "none"` in the vendor's own feed says "Alteryx lists
+  this as no impact." (its own name) before the incident text (2026-12-29). Only on
+  green, and only for exactly `none`: KnowBe4's was `major` on a green row.
 - **Without a scope, the page indicator always votes — group mode included.**
   Groups are not guaranteed to be the vendor's full roll-up: QuantumWorkplace
   carried a page-wide `maintenance` on an ungrouped third-party leaf while all
@@ -287,7 +290,10 @@ a future non-Cloudflare deployment possible.
     floors the row at `degraded` (maintenance included, and a row that would
     be unknown only for an empty US2); the card shows the banner's English
     text after any affected services, cut to 300 characters (cut to 1,000
-    BEFORE `toPlainText`, which is quadratic on runs of `<`). Before this it
+    BEFORE `toPlainText`, which is quadratic on runs of `<`). With no service
+    in trouble the heading is "Concur is investigating a possible issue" only
+    when the text shown says so in the present tense, else "Concur has posted
+    a notice" (2026-12-29): the banner is free text. Before this it
     was fetched only
     for the retired `concur` type, so the floor never fired in production.
     The predicate is `typeof data.display === 'boolean'` because the adapter

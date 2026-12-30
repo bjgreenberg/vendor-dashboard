@@ -216,7 +216,7 @@ describe('parseConcurStatus — data centres that could not be read', () => {
       vendor: 'Concur', dataCenters: ['US2'], unreadDataCenters: ['US2'], banner: { data: { display: true, text: { en: 'Issue Alert' } } }, now,
     });
     expect(r.severity).toBe(SEVERITY.DEGRADED);
-    expect(r.incidentName).toBe('Status banner displayed');
+    expect(r.incidentName).toBe('Concur has posted a notice');
     expect(r.description).toBe('Issue Alert');
     expect(r.warnings).toEqual([]);
   });
@@ -272,7 +272,7 @@ describe('parseConcurStatus — banner floor', () => {
       now,
     });
     expect(r.severity).toBe(SEVERITY.DEGRADED);
-    expect(r.incidentName).toBe('Status banner displayed');
+    expect(r.incidentName).toBe('Concur has posted a notice');
     expect(r.description).toBe('Concur is displaying a status banner.');
   });
 
@@ -284,6 +284,40 @@ describe('parseConcurStatus — banner floor', () => {
     });
     expect(r.severity).toBe(SEVERITY.DEGRADED);
     expect(r.description).toBe('Issue Alert – We are investigating an issue.');
+  });
+
+  // The heading may say no more than the banner does. "Status banner displayed"
+  // told a reader nothing, but Concur can post anything there.
+  const heading = (text) =>
+    parseConcurStatus([doc({ Expense: 'normal' })], { vendor: 'Concur', banner: { data: { display: true, text } }, now }).incidentName;
+
+  it.each([
+    // The live banner, 2026-12-29.
+    ['the live wording', 'Issue Alert \u2013 We are currently investigating an issue which may be affecting one or more SAP Concur services.  If verified, updates will follow.'],
+    ['a contraction', "We're investigating a problem with Expense."],
+    ['a curly apostrophe, and "still"', 'We\u2019re still investigating slow report submission.'],
+    ['Concur named in the third person', 'SAP Concur is actively investigating login errors.'],
+    ['markup inside the sentence', 'We are <b>investigating</b> an issue.'],
+  ])('a banner that says they are investigating is headed so: %s', (_label, en) => {
+    expect(heading({ en })).toBe('Concur is investigating a possible issue');
+  });
+
+  it.each([
+    ['planned work', 'Scheduled maintenance on Saturday from 8 PM.'],
+    ['an investigation that is over', 'We are no longer investigating. The issue is resolved.'],
+    ['an investigation in the past', 'After investigating, we found no impact.'],
+    ['someone else investigating', 'Your bank may be investigating card declines.'],
+    ['no text', ''],
+  ])('any other banner gets a neutral heading: %s', (_label, en) => {
+    expect(heading({ en })).toBe('Concur has posted a notice');
+  });
+
+  it('a banner with only other languages gets the neutral heading: English is what the card shows', () => {
+    expect(heading({ de: 'Wir untersuchen derzeit ein Problem.' })).toBe('Concur has posted a notice');
+  });
+
+  it('the heading claims only what the card shows: a sentence past the cut does not count', () => {
+    expect(heading({ en: `${'Notice. '.repeat(60)}We are investigating an issue.` })).toBe('Concur has posted a notice');
   });
 
   it('trouble in a service and a displayed banner: the card names both', () => {

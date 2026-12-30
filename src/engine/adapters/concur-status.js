@@ -51,6 +51,13 @@ const STATUS = Object.freeze(
   }),
 );
 
+/**
+ * Concur saying, in the present tense, that it is investigating. Only then may
+ * the heading say so: the banner is free text and can announce anything. "We
+ * are no longer investigating" and "After investigating, ..." do not match.
+ */
+const INVESTIGATING_RE = /\b(?:we(?: are|['\u2019]re)|concur is)(?: currently| still| actively)? investigating\b/i;
+
 /** @param {unknown} raw */
 export function concurSeverityOf(raw) {
   const key = String(raw ?? '').toLowerCase().replace(/[^a-z]/g, '');
@@ -170,6 +177,11 @@ export function parseConcurStatus(payloads, options) {
   const bannerText =
     (typeof en === 'string' ? toPlainText(en.slice(0, 1000)).slice(0, 300) : '') || 'Concur is displaying a status banner.';
 
+  // Judged on the text the card shows, so the heading never says more than it.
+  const bannerHeading = INVESTIGATING_RE.test(bannerText)
+    ? 'Concur is investigating a possible issue'
+    : 'Concur has posted a notice';
+
   // Both, when both apply: maintenance plus a displayed banner reads
   // Degraded, and only the banner's text says why.
   const said = [
@@ -181,7 +193,7 @@ export function parseConcurStatus(payloads, options) {
     vendor,
     service: SERVICE_LABEL,
     severity,
-    incidentName: undetermined ? '' : unhealthy.length ? 'Service issue' : bannerActive ? 'Status banner displayed' : '',
+    incidentName: undetermined ? '' : unhealthy.length ? 'Service issue' : bannerActive ? bannerHeading : '',
     description: undetermined
       ? 'Status could not be determined.'
       : said.length

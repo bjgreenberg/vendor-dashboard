@@ -98,6 +98,73 @@ describe('parseStatuspage — incidents inform context, never severity', () => {
   });
 });
 
+// Alteryx, 2026-12-29: "Operational" stood above "Microsoft sign-in unavailable
+// for some connectors", and nothing on the card said why both were there. The
+// vendor's own feed rates that incident's impact "none", so the card says so.
+describe('parseStatuspage — an open incident the vendor lists as no impact', () => {
+  const BODY = 'The built-in sign-in option is currently unavailable for some connectors.';
+  const incident = (over = {}) => ({
+    id: 'i1', name: 'Microsoft sign-in unavailable for some connectors', status: 'identified', impact: 'none', components: [],
+    incident_updates: [{ body: BODY }], ...over,
+  });
+  const page = (incidents, over = {}) => ({
+    page: { url: 'https://status.example.test' },
+    status: { indicator: 'none', description: 'All Systems Operational' },
+    components: [{ id: 'c1', name: 'Designer', status: 'operational' }],
+    incidents, ...over,
+  });
+  const read = (payload, vendor = 'Alteryx') => parseStatuspage(payload, opts({ vendor }));
+
+  it('says so before the vendor\'s own text, and the row stays green', () => {
+    const r = read(page([incident()]));
+    expect(r.severity).toBe(SEVERITY.OPERATIONAL);
+    expect(r.incidentName).toBe('Microsoft sign-in unavailable for some connectors');
+    expect(r.description).toBe(`Alteryx lists this as no impact. ${BODY}`);
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("uses each vendor's own name", () => {
+    expect(read(page([incident()]), 'Seismic').description).toMatch(/^Seismic lists this as no impact\. /);
+  });
+
+  it.each([
+    ['minor', 'minor'], ['major', 'major'], ['critical', 'critical'], ['maintenance', 'maintenance'],
+    ['a word we do not know', 'negligible'], ['null', null], ['an empty string', ''], ['the wrong case', 'None'],
+  ])('claims nothing when the impact is %s', (_label, impact) => {
+    const r = read(page([incident({ impact })]));
+    expect(r.severity).toBe(SEVERITY.OPERATIONAL);
+    expect(r.description).toBe(BODY);
+  });
+
+  it('claims nothing when the feed has no impact field', () => {
+    const { impact, ...noField } = incident();
+    expect(impact).toBe('none');
+    expect(read(page([noField])).description).toBe(BODY);
+  });
+
+  it('claims nothing for KnowBe4: green row, incident of major impact (recorded payload)', () => {
+    expect(read(fixture('KnowBe4'), 'KnowBe4').description).not.toMatch(/no impact/);
+  });
+
+  it('speaks for the incident on the card, not for another one', () => {
+    const other = incident({ id: 'i2', name: 'Slow exports', impact: 'minor', incident_updates: [{ body: 'Exports are slow.' }] });
+    expect(read(page([other, incident()])).description).toBe('Exports are slow.');
+  });
+
+  it.each([
+    ['resolved', { status: 'resolved' }],
+    ['a metadata placeholder', { name: '_maintenance' }],
+  ])('an incident that is not shown (%s) adds nothing', (_label, over) => {
+    expect(read(page([incident(over)])).description).toBe('All Systems Operational');
+  });
+
+  it('adds nothing on a row that is not green: "no impact" must not sit under a Degraded badge', () => {
+    const r = read(page([incident()], { components: [{ id: 'c1', name: 'Designer', status: 'degraded_performance' }] }));
+    expect(r.severity).toBe(SEVERITY.DEGRADED);
+    expect(r.description).toBe(BODY);
+  });
+});
+
 // Audit finding H4: fail closed. A parse failure must never render as green.
 describe('parseStatuspage — malformed input fails closed (H4)', () => {
   it('returns UNKNOWN, not OPERATIONAL, for a null payload', () => {
