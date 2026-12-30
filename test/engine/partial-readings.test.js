@@ -109,7 +109,7 @@ describe('Concur — one document per data centre', () => {
       });
       expect(calls).toContain(concur.bannerUrl);
       expect(row.severity).toBe(SEVERITY.DEGRADED);
-      expect(row.incidentName).toBe('Status banner displayed');
+      expect(row.incidentName).toBe('Concur has posted a notice');
       expect(row.description).toBe('Issue Alert'); // Concur's own words, not ours
     });
 

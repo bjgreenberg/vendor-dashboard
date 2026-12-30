@@ -12,7 +12,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13942/badge)](https://www.bestpractices.dev/projects/13942)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org/en/v1.0.0/)
 
-Last updated: 2026-12-18 09:20 AM CST
+Last updated: 2026-12-29 07:47 PM CST
 
 Monitors the live operational status of a configurable set of SaaS and cloud
 services by polling each vendor's own public status endpoint, and serves a
@@ -378,7 +378,10 @@ operational, its components do not vote.
 Concur's issue banner is its own "something is wrong" flag. A displayed banner
 is a floor: the row reads at least `degraded` (it lifts `maintenance`, and a
 row that would be `unknown` only because US2 was empty), and the card shows
-the banner's own English text, after any affected services. The floor needs
+the banner's own English text, after any affected services. When the banner is
+the only trouble, the card is headed "Concur is investigating a possible issue"
+if that text says Concur is investigating, and "Concur has posted a notice" if
+it says anything else. The floor needs
 at least one data centre to have been read: with none read the row is
 `unknown` and the banner is not consulted. Until
 2026-10-02 the banner was never fetched for the configured vendor, so that
@@ -444,6 +447,10 @@ planned maintenance is a *known* benign state.
   Docusign's `components.json` is the vote, but an *active* incident on its
   second document votes too — the two feeds are both the vendor's word, and
   when they disagree the worse one wins. Resolved incidents never vote anywhere.
+  A green row can therefore carry an open incident. When a Statuspage feed gives
+  that incident's impact as `none`, the card's text starts with a line such as
+  "Alteryx lists this as no impact." With any other impact, or no impact field,
+  the card adds nothing.
 - **The board judges from a US vantage point, and the page says so.** For
   vendors publishing per-region status, `scope` picks the US components that
   vote on severity, while `componentLevel: 'group'` keeps the card showing the
