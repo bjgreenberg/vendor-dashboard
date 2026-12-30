@@ -50,8 +50,9 @@ a future non-Cloudflare deployment possible.
   decommissioned, 2026-08-12) must not display the host page's unrelated
   incidents. An incident naming no components is kept: context informs, never
   votes, and unattributable context could be real. A green row whose shown
-  incident has `impact: "none"` in the vendor's own feed says "Alteryx lists
-  this as no impact." (its own name) before the incident text (2026-12-29). Only on
+  incident has `impact: "none"` in the feed says "Its status page lists this as
+  no impact." before the incident text (2026-12-29): the page, not the vendor's
+  name, because of rows like SendGrid's. Only on
   green, and only for exactly `none`: KnowBe4's was `major` on a green row.
 - **Without a scope, the page indicator always votes — group mode included.**
   Groups are not guaranteed to be the vendor's full roll-up: QuantumWorkplace
@@ -293,7 +294,9 @@ a future non-Cloudflare deployment possible.
     BEFORE `toPlainText`, which is quadratic on runs of `<`). With no service
     in trouble the heading is "Concur is investigating a possible issue" only
     when the text shown says so in the present tense, else "Concur has posted
-    a notice" (2026-12-29): the banner is free text. Before this it
+    a notice" (2026-12-29): the banner is free text. "Concur is" must start a
+    sentence or follow a label, or "the provider used by SAP Concur is
+    investigating" would count. Before the banner was fetched here, it
     was fetched only
     for the retired `concur` type, so the floor never fired in production.
     The predicate is `typeof data.display === 'boolean'` because the adapter

@@ -27,7 +27,8 @@ dashboard** at `briangreenberg.net/service-status` plus a JSON API and a
    — no exceptions), vendor URLs pass an http/https allowlist (`safeUrl()`),
    no vendor HTML is ever rendered, and a per-response nonce-gated CSP
    (`default-src 'none'`, `frame-ancestors 'none'`) is the second line of
-   defence. The only remote origins the policy permits are the site's two
+   defence. It also allows the site's own web manifest (`manifest-src 'self'`).
+   The only remote origins the policy permits are the site's two
    analytics endpoints (Cloudflare Web Analytics, and Google Tag Manager
    which loads only after consent); tests pin that list so it cannot widen
    unnoticed. The CSP and headers are pinned by tests

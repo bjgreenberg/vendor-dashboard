@@ -55,8 +55,13 @@ const STATUS = Object.freeze(
  * Concur saying, in the present tense, that it is investigating. Only then may
  * the heading say so: the banner is free text and can announce anything. "We
  * are no longer investigating" and "After investigating, ..." do not match.
+ *
+ * "Concur is" counts only where a sentence starts, or after a label such as
+ * "Issue Alert – " or "Update: ". Elsewhere the subject can be someone else:
+ * "The payment provider used by SAP Concur is investigating ...".
  */
-const INVESTIGATING_RE = /\b(?:we(?: are|['\u2019]re)|concur is)(?: currently| still| actively)? investigating\b/i;
+const INVESTIGATING_RE =
+  /(?:\bwe(?: are|['\u2019]re)|(?:^|[.!?:] | [-\u2013\u2014] )(?:sap )?concur is)(?: currently| still| actively)? investigating\b/i;
 
 /** @param {unknown} raw */
 export function concurSeverityOf(raw) {

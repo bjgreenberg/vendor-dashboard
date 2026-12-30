@@ -514,11 +514,16 @@ async function handleFetch(request, env, ctx) {
           // connect-src opens for exactly those two to report back, and
           // nothing else. Everything not named here stays denied, and the
           // inline script remains nonce-gated rather than 'unsafe-inline'.
+          //
+          // manifest-src is for the site's own /site.webmanifest, which the
+          // page links. Without it the browser falls back to default-src,
+          // blocks the file, and logs an error on every load.
           `default-src 'none'; ` +
           `script-src 'self' 'nonce-${nonce}' https://static.cloudflareinsights.com https://www.googletagmanager.com; ` +
           `style-src 'self' 'unsafe-inline'; ` +
           `img-src 'self' data: https://www.google-analytics.com; ` +
           `font-src 'self'; ` +
+          `manifest-src 'self'; ` +
           `connect-src https://cloudflareinsights.com https://static.cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; ` +
           `base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
         'X-Content-Type-Options': 'nosniff',

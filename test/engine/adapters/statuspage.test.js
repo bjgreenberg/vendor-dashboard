@@ -100,7 +100,7 @@ describe('parseStatuspage — incidents inform context, never severity', () => {
 
 // Alteryx, 2026-12-29: "Operational" stood above "Microsoft sign-in unavailable
 // for some connectors", and nothing on the card said why both were there. The
-// vendor's own feed rates that incident's impact "none", so the card says so.
+// vendor's own feed gives that incident's impact as "none", so the card says so.
 describe('parseStatuspage — an open incident the vendor lists as no impact', () => {
   const BODY = 'The built-in sign-in option is currently unavailable for some connectors.';
   const incident = (over = {}) => ({
@@ -119,12 +119,20 @@ describe('parseStatuspage — an open incident the vendor lists as no impact', (
     const r = read(page([incident()]));
     expect(r.severity).toBe(SEVERITY.OPERATIONAL);
     expect(r.incidentName).toBe('Microsoft sign-in unavailable for some connectors');
-    expect(r.description).toBe(`Alteryx lists this as no impact. ${BODY}`);
+    expect(r.description).toBe(`Its status page lists this as no impact. ${BODY}`);
     expect(r.warnings).toEqual([]);
   });
 
-  it("uses each vendor's own name", () => {
-    expect(read(page([incident()]), 'Seismic').description).toMatch(/^Seismic lists this as no impact\. /);
+  // SendGrid's row reads Twilio's page, and an incident there that names no
+  // component stays on the card. "SendGrid lists this" would name the wrong
+  // company, so the line credits the page. Real scope, recorded payload.
+  it("credits the status page, not the vendor: SendGrid's row reads Twilio's page", () => {
+    const entry = vendorsConfig.vendors.find((v) => v.name === 'SendGrid');
+    expect(entry?.scope).toBeTruthy();
+    const payload = { ...fixture('Twilio-sendgrid-20261201'), incidents: [incident()] };
+    const r = parseStatuspage(payload, opts({ vendor: 'SendGrid', scope: entry.scope }));
+    expect(r.severity).toBe(SEVERITY.OPERATIONAL);
+    expect(r.description).toBe(`Its status page lists this as no impact. ${BODY}`);
   });
 
   it.each([
