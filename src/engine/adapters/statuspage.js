@@ -368,9 +368,10 @@ export function parseStatuspage(payload, options) {
     // 2026-12-29). Say why both are there, but only when the feed itself gives
     // THIS incident's impact as "none": KnowBe4 had a "major" one on a green
     // row. "Lists", not "rates": Statuspage works the impact out from the
-    // affected components unless someone sets it.
+    // affected components unless someone sets it. "Its status page", not the
+    // vendor's name: SendGrid's row reads Twilio's page.
     if (severity === SEVERITY.OPERATIONAL && primary.impact === 'none') {
-      description = `${base.vendor} lists this as no impact. ${description}`;
+      description = `Its status page lists this as no impact. ${description}`;
     }
   } else if (unhealthy.length > 0) {
     const names = unhealthy.slice(0, 3).join(', ');

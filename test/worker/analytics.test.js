@@ -74,6 +74,14 @@ describe('CSP widens exactly enough, and no further', () => {
     expect(c.slice(c.indexOf('script-src'), c.indexOf('style-src'))).not.toContain("'unsafe-inline'");
   });
 
+  // The page links the site's /site.webmanifest. With no manifest-src the
+  // browser falls back to default-src 'none', blocks it, and logs an error on
+  // every load (seen live 2026-12-29).
+  it("lets the browser load the site's own web manifest, and no other", async () => {
+    const directives = (await csp()).split(';').map((d) => d.trim()).filter((d) => d.startsWith('manifest-src'));
+    expect(directives).toEqual(["manifest-src 'self'"]);
+  });
+
   it('does not open connect-src to the whole world', async () => {
     const c = await csp();
     expect(c).not.toMatch(/connect-src[^;]*\*(?!\.)/);

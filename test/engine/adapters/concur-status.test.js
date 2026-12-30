@@ -298,6 +298,10 @@ describe('parseConcurStatus — banner floor', () => {
     ['a curly apostrophe, and "still"', 'We\u2019re still investigating slow report submission.'],
     ['Concur named in the third person', 'SAP Concur is actively investigating login errors.'],
     ['markup inside the sentence', 'We are <b>investigating</b> an issue.'],
+    ['Concur named without "SAP"', 'Concur is investigating login errors.'],
+    ['Concur opening a later sentence', 'Some users cannot sign in. SAP Concur is currently investigating.'],
+    ['Concur named after an alert label', 'Issue Alert \u2013 SAP Concur is investigating login errors.'],
+    ['Concur named after a colon', 'Update: Concur is still investigating.'],
   ])('a banner that says they are investigating is headed so: %s', (_label, en) => {
     expect(heading({ en })).toBe('Concur is investigating a possible issue');
   });
@@ -307,6 +311,10 @@ describe('parseConcurStatus — banner floor', () => {
     ['an investigation that is over', 'We are no longer investigating. The issue is resolved.'],
     ['an investigation in the past', 'After investigating, we found no impact.'],
     ['someone else investigating', 'Your bank may be investigating card declines.'],
+    // "Concur is investigating" appears in these, but Concur isn't the subject.
+    ['a provider Concur uses', 'The payment provider used by SAP Concur is investigating transaction delays.'],
+    ['a partner of Concur', 'A partner of Concur is investigating slow imports.'],
+    ['a hyphenated name ending in Concur', 'The team behind Pay-Concur is investigating.'],
     ['no text', ''],
   ])('any other banner gets a neutral heading: %s', (_label, en) => {
     expect(heading({ en })).toBe('Concur has posted a notice');

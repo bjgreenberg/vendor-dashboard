@@ -12,7 +12,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13942/badge)](https://www.bestpractices.dev/projects/13942)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org/en/v1.0.0/)
 
-Last updated: 2026-12-29 07:47 PM CST
+Last updated: 2026-12-29 09:49 PM CST
 
 Monitors the live operational status of a configurable set of SaaS and cloud
 services by polling each vendor's own public status endpoint, and serves a
@@ -448,9 +448,10 @@ planned maintenance is a *known* benign state.
   second document votes too — the two feeds are both the vendor's word, and
   when they disagree the worse one wins. Resolved incidents never vote anywhere.
   A green row can therefore carry an open incident. When a Statuspage feed gives
-  that incident's impact as `none`, the card's text starts with a line such as
-  "Alteryx lists this as no impact." With any other impact, or no impact field,
-  the card adds nothing.
+  that incident's impact as `none`, the card's text starts with "Its status page
+  lists this as no impact." It credits the page, not the vendor, because a row
+  can read another company's page (SendGrid's reads Twilio's). With any other
+  impact, or no impact field, the card adds nothing.
 - **The board judges from a US vantage point, and the page says so.** For
   vendors publishing per-region status, `scope` picks the US components that
   vote on severity, while `componentLevel: 'group'` keeps the card showing the
