@@ -19,7 +19,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+- **The site header's Cloud Status link** (2026-12-30), copied from briangreenberg.net's header and marked as the
+  current page here. It shows the same mark as the heading. Its styles are in the site's `site.css`, so the site ships
+  first. The page is still titled "Is It Down?".
+
 ### Changed
+- **ws 8.23.1 → 8.23.4** (2026-12-30), a development dependency that comes in through wrangler's miniflare. Two
+  high-severity denial-of-service advisories (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr) failed the audit step on every
+  PR. The `miniflare` override now asks for `^8.23.4`. The deployed Worker does not include ws.
 - **Dependabot version updates wait 7 days** (worklist #286, Brian 2026-12-06: "Yes, 7 day floor everywhere"). Every `package-ecosystem` entry in `.github/dependabot.yml` gets `cooldown: default-days: 7`, so a release must be 7 days old before Dependabot proposes it. Security updates are not delayed by this setting: GitHub applies `cooldown` to version updates only.
 
 ### Fixed

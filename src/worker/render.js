@@ -37,9 +37,9 @@ const SHARE_TITLE = 'Is It Down? Live status for cloud and SaaS services';
 // light and dark. The three lights are fixed colours on purpose: together they
 // read as a traffic light, not as this board's state. Both arcs share one
 // centre (74,62) so they stay parallel; keep that if the geometry changes.
-// Static markup with no interpolation, so nothing here needs esc().
-const HEADING_MARK =
-  '<svg class="vs-mark" viewBox="10 14 112 116" aria-hidden="true" focusable="false">' +
+// The only interpolation is the fixed attributes below, so nothing here needs esc().
+const mark = (attrs) =>
+  `<svg ${attrs} viewBox="10 14 112 116" aria-hidden="true" focusable="false">` +
   '<g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M54 36H32a18 18 0 0 0-18 18v54a18 18 0 0 0 18 18h54a18 18 0 0 0 18-18V82"/>' +
   '<path d="M74 42a20 20 0 0 1 20 20"/>' +
@@ -50,6 +50,12 @@ const HEADING_MARK =
   '<circle cx="34" cy="86" r="7.5" fill="#f2a900"/>' +
   '<circle cx="34" cy="106" r="7.5" fill="#1e9e57"/>' +
   '</svg>';
+const HEADING_MARK = mark('class="vs-mark"');
+
+// The same mark in the site header's Cloud Status link. That header is a copy of
+// the site's src/_includes/base.njk; the styles are in the site's site.css
+// (.status-link).
+const HEADER_MARK = mark('width="18" height="18"');
 
 /**
  * ANALYTICS — the same two systems the rest of briangreenberg.net uses, with
@@ -437,6 +443,7 @@ export function renderDashboard({
       <a href="/credentials/">Credentials</a>
       <a href="/contact/">Contact</a>
     </nav>
+    <a class="status-link" href="/service-status" aria-current="page">${HEADER_MARK}Cloud Status</a>
   </div>
 </header>
 
