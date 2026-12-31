@@ -156,7 +156,7 @@ describe('renderDashboard — presentation contract', () => {
     expect(html).toContain('data-mode="dark"');
   });
 
-  it('shows the site header link to this page, marked current and before the menu', () => {
+  it('shows the site header link to this page, marked current, after the menu, with the same mark as the heading', () => {
     const html = renderDashboard({ records: [record()], meta: null });
     const doc = new JSDOM(html).window.document;
     const links = [...doc.querySelectorAll('header.site a.status-link')];
@@ -166,8 +166,10 @@ describe('renderDashboard — presentation contract', () => {
     expect(link.getAttribute('aria-current')).toBe('page');
     expect(link.textContent.trim()).toBe('Cloud Status');
     expect(link.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
-    expect(link.previousElementSibling.className).toBe('wordmark');
-    expect(link.nextElementSibling.matches('nav.main')).toBe(true);
+    expect(link.previousElementSibling.matches('nav.main')).toBe(true);
+    const mark = doc.querySelector('h1 svg.vs-mark');
+    expect(mark.querySelectorAll('circle')).toHaveLength(3);
+    expect(link.querySelector('svg').innerHTML).toBe(mark.innerHTML);
     expect(doc.querySelectorAll('header.site [aria-current]')).toHaveLength(1);
   });
 
