@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
 import { renderDashboard, esc, safeUrl, formatChicago, humanizeWarning } from '../../src/worker/render.js';
 
 // Audit finding M4. Every field on this page is third-party content from ~35
@@ -153,6 +154,21 @@ describe('renderDashboard — presentation contract', () => {
     expect(html).toContain('data-mode="system"');
     expect(html).toContain('data-mode="light"');
     expect(html).toContain('data-mode="dark"');
+  });
+
+  it('shows the site header link to this page, marked current and before the menu', () => {
+    const html = renderDashboard({ records: [record()], meta: null });
+    const doc = new JSDOM(html).window.document;
+    const links = [...doc.querySelectorAll('header.site a.status-link')];
+    expect(links).toHaveLength(1);
+    const [link] = links;
+    expect(link.getAttribute('href')).toBe('/service-status');
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(link.textContent.trim()).toBe('Cloud Status');
+    expect(link.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    expect(link.previousElementSibling.className).toBe('wordmark');
+    expect(link.nextElementSibling.matches('nav.main')).toBe(true);
+    expect(doc.querySelectorAll('header.site [aria-current]')).toHaveLength(1);
   });
 
   it('includes a skip link and a labelled search input for keyboard users', () => {

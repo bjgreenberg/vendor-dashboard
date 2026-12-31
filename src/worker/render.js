@@ -51,6 +51,15 @@ const HEADING_MARK =
   '<circle cx="34" cy="106" r="7.5" fill="#1e9e57"/>' +
   '</svg>';
 
+// The site header's Cloud Status link: a 16px mark of its own, because the
+// heading's lines and arcs blur at that size. Same fixed lights, never this
+// board's state. A copy of the site's src/_includes/base.njk; the styles are in
+// the site's site.css (.status-link).
+const HEADER_MARK =
+  '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">' +
+  '<rect x="1" y="1" width="14" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.4"/>' +
+  '<circle cx="4.6" cy="8" r="1.5" fill="#d93025"/><circle cx="8" cy="8" r="1.5" fill="#f2a900"/><circle cx="11.4" cy="8" r="1.5" fill="#1e9e57"/></svg>';
+
 /**
  * ANALYTICS — the same two systems the rest of briangreenberg.net uses, with
  * the same rules, so this page reports alongside the site instead of being a
@@ -428,6 +437,7 @@ export function renderDashboard({
 <header class="site">
   <div class="wrap site-inner">
     <a class="wordmark" href="/">Brian&nbsp;Greenberg</a>
+    <a class="status-link" href="/service-status" aria-current="page">${HEADER_MARK}Cloud Status</a>
     <nav class="main" aria-label="Site">
       <a href="/">Home</a>
       <a href="/about/">About</a>
