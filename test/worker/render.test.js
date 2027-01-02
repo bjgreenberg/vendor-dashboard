@@ -147,13 +147,22 @@ describe('renderDashboard — presentation contract', () => {
     // Site header + footer so the page reads as part of briangreenberg.net.
     expect(html).toContain('class="wordmark"');
     expect(html).toContain('href="/writing/"');
-    expect(html).toContain('© 2008–2026 Brian Greenberg');
     // Same stylesheet and theme script -> shared appearance preference.
     expect(html).toContain('href="/assets/site.css"');
     expect(html).toContain('src="/assets/js/theme.js"');
     expect(html).toContain('data-mode="system"');
     expect(html).toContain('data-mode="light"');
     expect(html).toContain('data-mode="dark"');
+  });
+
+  it.each([
+    // The turn of the year is judged in Chicago, like the site's own "Chicago" footer.
+    ['2026-12-31T23:59:00-06:00', '2026'],
+    ['2027-01-01T00:00:00-06:00', '2027'],
+    ['2031-07-15T12:00:00-05:00', '2031'],
+  ])('dates the footer copyright by the current year (%s)', (at, year) => {
+    const html = renderDashboard({ records: [record()], meta: null, now: () => new Date(at) });
+    expect(html).toContain(`<span>© 2008–${year} Brian Greenberg · Chicago</span>`);
   });
 
   it('shows the site header link to this page, marked current, after the menu, with the same mark as the heading', () => {
