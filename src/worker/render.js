@@ -227,6 +227,16 @@ function assetQuery(versions, key) {
   return typeof v === 'string' && /^[0-9a-f]{6,64}$/.test(v) ? `?v=${v}` : '';
 }
 
+/**
+ * The footer's copyright year, taken from the clock so it cannot go stale. The
+ * year turns at midnight in Chicago, the place the footer names, not in UTC.
+ * @param {Date} at
+ * @returns {string} four-digit year
+ */
+function copyrightYear(at) {
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric' }).format(at);
+}
+
 export function renderDashboard({
   records = [],
   meta = null,
@@ -519,7 +529,7 @@ ${rows || '<p class="vs-empty">No status has been collected yet. The collector r
 
 <footer class="site">
   <div class="wrap foot-inner">
-    <span>© 2008–2026 Brian Greenberg · Chicago</span>
+    <span>© 2008–${copyrightYear(now())} Brian Greenberg · Chicago</span>
     <span><a href="/feed/index.xml">RSS</a> · <a href="/llms.txt">llms.txt</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="https://linkedin.com/in/bjgreenberg" rel="noopener" target="_blank">LinkedIn</a> · <a href="https://github.com/bjgreenberg" rel="noopener" target="_blank">GitHub</a> · <a href="https://bsky.app/profile/briangreenberg.net" rel="noopener" target="_blank">Bluesky</a> · <a href="https://infosec.exchange/@brian_greenberg" rel="noopener" target="_blank">Mastodon</a> · <a href="https://substack.com/@briangreenberg" rel="noopener" target="_blank">Substack</a></span>
     <span class="theme-control" role="group" aria-label="Appearance">
       <span class="theme-menu">
